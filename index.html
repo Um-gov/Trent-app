@@ -39,14 +39,13 @@
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         
         body {
-            font-family: 'Mignon', serif; /* Основной текст теперь Mignon */
+            font-family: 'Mignon', serif; 
             background-color: var(--bg); 
             color: var(--text); margin: 0; padding: 0;
             padding-bottom: 150px; overflow-x: hidden;
             background-image: repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(248, 226, 125, 0.1) 20px, rgba(248, 226, 125, 0.1) 40px);
         }
 
-        /* ЭКРАН ЗАГРУЗКИ */
         #splash-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background-color: var(--bg); display: flex; justify-content: center; align-items: center;
@@ -437,4 +436,11 @@
         function saveDocAdvice() {
             const adviceText = document.getElementById('doc-advice').value;
             if (!adviceText) { alert('Напишите текст!'); return; }
-            localStorage.setItem('trent_patient_advice',
+            localStorage.setItem('trent_patient_advice', adviceText);
+            alert('Рекомендация добавлена!');
+            document.getElementById('doc-advice').value = '';
+            closeAdmin();
+        }
+    </script>
+</body>
+</html>
