@@ -12,7 +12,7 @@
     <meta name="theme-color" content="#FCFAED">
 
     <style>
-        /* ПОДКЛЮЧАЕМ ШРИФТЫ ИЗ ГАЙДЛАЙНА */
+        /* ПОДКЛЮЧАЕМ ШРИФТЫ */
         @font-face {
             font-family: 'Mignon';
             src: url('Mignon-Regular.otf') format('opentype'),
@@ -30,7 +30,6 @@
             font-display: swap;
         }
         
-        /* PT Sans Narrow - подключаем через Google Fonts, так как файлов на GitHub нет, а он бесплатный */
         @import url('https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&display=swap');
 
         :root {
@@ -46,7 +45,6 @@
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         
         body {
-            /* ОСНОВНОЙ ТЕКСТ - MIGNON */
             font-family: 'Mignon', serif; 
             background-color: var(--bg); 
             color: var(--text); margin: 0; padding: 0;
@@ -54,94 +52,37 @@
             background-image: repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(248, 226, 125, 0.1) 20px, rgba(248, 226, 125, 0.1) 40px);
         }
 
+        /* ЭКРАН ЗАГРУЗКИ С ВИДЕО */
         #splash-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background-color: var(--bg); display: flex; justify-content: center; align-items: center;
             z-index: 9999; transition: opacity 0.8s ease, visibility 0.8s ease;
+            overflow: hidden;
         }
         #splash-screen.hidden { opacity: 0; visibility: hidden; }
         
-        .splash-text {
-            /* ЛОГОТИП - MIGNON */
-            font-family: 'Mignon', serif; font-size: 90px; color: var(--text);
-            letter-spacing: -2px; animation: pulse 1.5s infinite alternate ease-in-out;
+        /* Стиль для видео */
+        #splash-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Чтобы видео заполнило весь экран */
         }
-        .splash-text .italic { font-style: italic; }
-        @keyframes pulse { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(1.05); opacity: 1; } }
 
         .screen { display: none; padding: 20px; max-width: 500px; margin: 0 auto; }
         .screen.active { display: block; animation: smoothFade 0.5s ease forwards; }
         @keyframes smoothFade { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
         
-        /* ЗАГОЛОВКИ - PT SANS NARROW BOLD */
-        h1 { 
-            font-family: 'PT Sans Narrow', sans-serif; 
-            font-weight: 700; 
-            font-size: 30px; 
-            margin: 10px 0 8px 0; 
-            text-align: center; 
-            letter-spacing: 1px; 
-            text-transform: uppercase;
-        }
-        
-        /* ПОДЗАГОЛОВКИ - MIGNON ITALIC */
-        .subtitle { 
-            font-family: 'Mignon', serif; 
-            font-size: 18px; 
-            color: var(--text-light); 
-            font-style: italic; 
-            margin-bottom: 25px; 
-            text-align: center; 
-        }
+        h1 { font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 30px; margin: 10px 0 8px 0; text-align: center; letter-spacing: 1px; text-transform: uppercase; }
+        .subtitle { font-family: 'Mignon', serif; font-size: 18px; color: var(--text-light); font-style: italic; margin-bottom: 25px; text-align: center; }
         
         .card { background: var(--card); border-radius: 4px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); border: 1px solid var(--border); }
         
         .form-group { margin-bottom: 15px; }
-        
-        /* ЛЕЙБЛЫ ФОРМ - PT SANS NARROW */
-        label { 
-            font-family: 'PT Sans Narrow', sans-serif; 
-            font-weight: 700; 
-            display: block; 
-            font-size: 14px; 
-            color: var(--text); 
-            margin-bottom: 5px; 
-            text-transform: uppercase; 
-            letter-spacing: 1px; 
-        }
-        
-        /* ПОЛЯ ВВОДА - MIGNON */
-        input, select, textarea { 
-            width: 100%; 
-            padding: 15px; 
-            border: 1px solid var(--border); 
-            border-radius: 4px; 
-            font-size: 18px; 
-            background: #F9F9F9; 
-            outline: none; 
-            font-family: 'Mignon', serif; 
-            transition: all 0.4s ease; 
-            color: var(--text);
-        }
+        label { font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; display: block; font-size: 14px; color: var(--text); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        input, select, textarea { width: 100%; padding: 15px; border: 1px solid var(--border); border-radius: 4px; font-size: 18px; background: #F9F9F9; outline: none; font-family: 'Mignon', serif; transition: all 0.4s ease; color: var(--text); }
         input:focus, select:focus, textarea:focus { border-color: var(--text); background: #fff; }
 
-        /* КНОПКИ - PT SANS NARROW BOLD */
-        .btn { 
-            width: 100%; 
-            padding: 16px; 
-            background: var(--text); 
-            color: white; 
-            border: none; 
-            border-radius: 4px; 
-            font-family: 'PT Sans Narrow', sans-serif; 
-            font-size: 18px; 
-            font-weight: 700; 
-            text-transform: uppercase; 
-            cursor: pointer; 
-            transition: all 0.3s ease; 
-            margin-top: 10px; 
-            letter-spacing: 1px; 
-        }
+        .btn { width: 100%; padding: 16px; background: var(--text); color: white; border: none; border-radius: 4px; font-family: 'PT Sans Narrow', sans-serif; font-size: 18px; font-weight: 700; text-transform: uppercase; cursor: pointer; transition: all 0.3s ease; margin-top: 10px; letter-spacing: 1px; }
         .btn:active { transform: scale(0.98); opacity: 0.9; }
         .btn-yellow { background: var(--yellow); color: var(--text); }
         .btn-good { background: #E8F5E9; color: #2E7D32; }
@@ -149,103 +90,38 @@
 
         .welcome-container { text-align: center; padding-top: 20px; }
         
-        /* ЛОГОТИП НА ГЛАВНОЙ */
+        /* ЛОГОТИП НА ГЛАВНОЙ (с защитой от квадратика) */
         .logo-img { 
             max-width: 85%; 
             height: auto; 
             margin: 0 auto 20px auto; 
             display: block;
+            min-height: 100px; /* Чтобы не было пустоты, если картинка не загрузится */
         }
         
-        /* ОПИСАНИЕ ЛОГОТИПА - PT SANS NARROW */
-        .logo-desc { 
-            font-family: 'PT Sans Narrow', sans-serif; 
-            font-weight: 700; 
-            font-size: 14px; 
-            letter-spacing: 6px; 
-            text-transform: uppercase; 
-            color: var(--text); 
-            margin-bottom: 30px; 
-        }
+        .logo-desc { font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 6px; text-transform: uppercase; color: var(--text); margin-bottom: 30px; }
 
         .highlight { background-color: var(--yellow); padding: 0 5px; display: inline; line-height: 1.2; }
-        
-        /* БАННЕР - PT SANS NARROW */
-        .promo-banner { 
-            background: var(--yellow); 
-            color: var(--text); 
-            padding: 15px; 
-            border-radius: 4px; 
-            margin-bottom: 20px; 
-            font-family: 'PT Sans Narrow', sans-serif; 
-            font-weight: 700; 
-            font-size: 16px; 
-            text-align: center; 
-            letter-spacing: 0.5px;
-        }
-        
-        /* МАНИФЕСТ - MIGNON ITALIC */
-        .welcome-manifest { 
-            font-family: 'Mignon', serif; 
-            font-style: italic; 
-            font-size: 24px; 
-            line-height: 1.3; 
-            margin-bottom: 25px; 
-            color: var(--text); 
-        }
+        .promo-banner { background: var(--yellow); color: var(--text); padding: 15px; border-radius: 4px; margin-bottom: 20px; font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 16px; text-align: center; letter-spacing: 0.5px;}
+        .welcome-manifest { font-family: 'Mignon', serif; font-style: italic; font-size: 24px; line-height: 1.3; margin-bottom: 25px; color: var(--text); }
 
-        /* КАТЕГОРИИ МЕНЮ - MIGNON ITALIC */
-        .menu-category { 
-            font-family: 'Mignon', serif; 
-            font-style: italic; 
-            font-size: 24px; 
-            margin: 25px 0 10px 0; 
-            text-align: center; 
-            color: var(--text); 
-            border-bottom: 1px solid var(--yellow); 
-            padding-bottom: 5px;
-        }
-        
+        .menu-category { font-family: 'Mignon', serif; font-style: italic; font-size: 24px; margin: 25px 0 10px 0; text-align: center; color: var(--text); border-bottom: 1px solid var(--yellow); padding-bottom: 5px;}
         .menu-item { background: var(--card); border-radius: 4px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); }
-        
-        /* НАЗВАНИЯ УСЛУГ - PT SANS NARROW */
-        .menu-title { 
-            font-family: 'PT Sans Narrow', sans-serif; 
-            font-size: 18px; 
-            font-weight: 700; 
-            text-transform: uppercase; 
-            letter-spacing: 0.5px;
-        }
-        
-        /* ЦЕНЫ - MIGNON ITALIC */
-        .menu-price { 
-            font-family: 'Mignon', serif; 
-            font-size: 22px; 
-            font-style: italic; 
-        }
+        .menu-title { font-family: 'PT Sans Narrow', sans-serif; font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;}
+        .menu-price { font-family: 'Mignon', serif; font-size: 22px; font-style: italic; }
 
         .anxiety-container { background: #F9F9F9; padding: 15px; border-radius: 4px; border: 1px solid var(--border); margin-bottom: 10px;}
         .anxiety-header { display: flex; justify-content: space-between; margin-bottom: 10px; font-family: 'PT Sans Narrow', sans-serif; font-size: 15px; font-weight: 700; text-transform: uppercase;}
         .anxiety-status { font-family: 'Mignon', serif; font-size: 22px; color: var(--text); font-style: italic; text-transform: none; font-weight: 400;}
-        
         input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; margin: 10px 0; padding: 0; }
         input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 24px; width: 24px; border-radius: 0; background: var(--yellow); border: 2px solid var(--text); cursor: pointer; margin-top: -10px; }
         input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; background: var(--text-light); border-radius: 0; }
         .anxiety-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-light); margin-top: 5px; font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; font-weight: 700;}
 
         .health-widget { display: flex; align-items: center; justify-content: space-between; }
-        .health-circle {
-            position: relative; width: 90px; height: 90px; border-radius: 50%;
-            background: conic-gradient(var(--gold) 0%, var(--gold) 0%, #EBE8DC 0%, #EBE8DC 100%);
-            display: flex; justify-content: center; align-items: center;
-            transition: background 1.5s ease-in-out;
-        }
-        .health-circle::before {
-            content: ""; position: absolute; width: 74px; height: 74px; background: var(--card); border-radius: 50%;
-        }
-        .health-value {
-            position: relative; font-family: 'Mignon', serif; font-size: 28px; font-weight: 600; color: var(--text);
-        }
+        .health-circle { position: relative; width: 90px; height: 90px; border-radius: 50%; background: conic-gradient(var(--gold) 0%, var(--gold) 0%, #EBE8DC 0%, #EBE8DC 100%); display: flex; justify-content: center; align-items: center; transition: background 1.5s ease-in-out; }
+        .health-circle::before { content: ""; position: absolute; width: 74px; height: 74px; background: var(--card); border-radius: 50%; }
+        .health-value { position: relative; font-family: 'Mignon', serif; font-size: 28px; font-weight: 600; color: var(--text); }
         .health-text { flex: 1; padding-left: 20px; }
         .health-text h4 { font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; font-size: 18px; margin: 0 0 5px 0; font-weight: 700;}
         .health-text p { font-family: 'Mignon', serif; font-size: 18px; margin: 0; color: var(--text-light); line-height: 1.3;}
@@ -271,12 +147,7 @@
         .nav-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: stroke 0.3s;}
         .nav-btn.active { color: var(--text); border-top: 2px solid var(--yellow); padding-top: 8px; margin-top: -10px;}
 
-        .push-notification {
-            position: fixed; top: -100px; left: 50%; transform: translateX(-50%);
-            width: 90%; max-width: 400px; background: var(--yellow);
-            border-radius: 4px; padding: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            z-index: 2000; transition: top 0.5s ease; border: 1px solid var(--text); display: flex; align-items: center; gap: 15px;
-        }
+        .push-notification { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 400px; background: var(--yellow); border-radius: 4px; padding: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 2000; transition: top 0.5s ease; border: 1px solid var(--text); display: flex; align-items: center; gap: 15px; }
         .push-notification.show { top: 20px; }
         .push-icon { width: 40px; height: 40px; background: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; font-weight: bold; font-family: 'Mignon'; font-size: 24px; }
         .push-text { flex: 1; }
@@ -286,12 +157,14 @@
 </head>
 <body>
 
-    <!-- ЭКРАН ЗАГРУЗКИ (ТОЛЬКО ТЕКСТ) -->
+    <!-- ЭКРАН ЗАГРУЗКИ С ВИДЕО -->
     <div id="splash-screen">
-        <div class="splash-text">T<span class="italic">rent</span></div>
+        <video id="splash-video" autoplay muted playsinline>
+            <!-- Заменил название на твой файл -->
+            <source src="6164570381522798548.mov" type="video/mp4">
+        </video>
     </div>
 
-    <!-- PUSH -->
     <div id="push" class="push-notification">
         <div class="push-icon">T</div>
         <div class="push-text">
@@ -300,17 +173,14 @@
         </div>
     </div>
 
-    <!-- АДМИНКА -->
     <div id="admin-panel">
         <button class="close-admin" onclick="closeAdmin()">×</button>
         <h2>Trent Admin</h2>
-        
         <div class="admin-card">
             <div style="color: var(--yellow); font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">ВЛАДЕЛЕЦ</div>
             <div>Скачиваний: <b>148</b></div>
             <div>Записей: <b>34</b></div>
         </div>
-
         <div class="admin-card">
             <div style="color: var(--yellow); font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">АДМИНИСТРАТОР</div>
             <div style="border-bottom: 1px solid #444; padding-bottom: 10px; margin-bottom: 10px;">
@@ -319,30 +189,24 @@
                 <button class="admin-btn" onclick="alert('Звонок...')">Позвонить</button>
             </div>
         </div>
-
         <div class="admin-card">
             <div style="color: var(--yellow); font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">ВРАЧ</div>
             <div>Пациент: <b>Анна Смирнова</b></div>
-            
             <button class="admin-btn" style="margin-top: 15px;" onclick="improveHealth()">+ Вылечить (Здоровье 100%)</button>
-            
             <textarea id="doc-advice" placeholder="Текст для пациента..." style="width: 100%; height: 80px; margin-top: 10px; padding: 10px; border-radius: 4px; border: none; font-family: inherit; font-size: 16px;"></textarea>
             <button class="admin-btn" onclick="saveDocAdvice()">Отправить</button>
         </div>
     </div>
 
-    <!-- 1. ГЛАВНАЯ (С КАРТИНКОЙ ЛОГОТИПА) -->
+    <!-- 1. ГЛАВНАЯ -->
     <div id="screen-home" class="screen active">
         <div class="welcome-container">
             <!-- Секретный клик на картинку -->
             <img src="logo.png" alt="Trent Logo" class="logo-img" onclick="secretClick()">
-            
             <div class="logo-desc">Dental Boutique</div>
-            
             <div class="promo-banner">
                 <span class="highlight">Дарим 10% скидки</span><br>на профессиональную гигиену
             </div>
-
             <div class="welcome-manifest">Рутина заботы о себе — это вдохновение. Вернуться в стоматологию? С радостью!</div>
             <button class="btn btn-yellow" onclick="showScreen('booking', document.querySelectorAll('.nav-btn')[1])">Записаться на прием</button>
         </div>
@@ -371,24 +235,19 @@
     <div id="screen-menu" class="screen">
         <h1>Меню</h1>
         <div class="subtitle">Услуги и цены</div>
-        
         <div class="menu-category">Консультация</div>
         <div class="menu-item"><div class="menu-title">Консультация врача</div><div class="menu-price">3 000 ₽</div></div>
-        
         <div class="menu-category">Диагностика</div>
         <div class="menu-item"><div class="menu-title">Компьютерная томография</div><div class="menu-price">7 000 ₽</div></div>
-        
         <div class="menu-category">Терапия</div>
         <div class="menu-item"><div class="menu-title">Профессиональная гигиена</div><div class="menu-price">15 000 ₽</div></div>
         <div class="menu-item"><div class="menu-title">Обучение домашней гигиене</div><div class="menu-price">3 000 ₽</div></div>
         <div class="menu-item"><div class="menu-title">Профессиональное отбеливание</div><div class="menu-price">45 000 ₽</div></div>
         <div class="menu-item"><div class="menu-title">Лечение кариеса</div><div class="menu-price">от 15 000 ₽</div></div>
         <div class="menu-item"><div class="menu-title">Художественная реставрация</div><div class="menu-price">от 20 000 ₽</div></div>
-        
         <div class="menu-category">Ортопедия</div>
         <div class="menu-item"><div class="menu-title">Винир</div><div class="menu-price">от 85 000 ₽</div></div>
         <div class="menu-item"><div class="menu-title">Коронка</div><div class="menu-price">75 000 ₽</div></div>
-        
         <p style="text-align: center; font-size: 13px; color: var(--text-light); margin-top: 20px; font-family: 'PT Sans Narrow';">* Не является публичной офертой</p>
     </div>
 
@@ -396,7 +255,6 @@
     <div id="screen-account" class="screen">
         <h1>Кабинет</h1>
         <div class="subtitle">Ваша история</div>
-        
         <div class="card">
             <div class="health-widget">
                 <div class="health-circle" id="health-circle">
@@ -409,7 +267,6 @@
                 </div>
             </div>
         </div>
-
         <div class="card">
             <div style="font-family: 'Mignon', serif; font-size: 24px; font-style: italic; margin-bottom: 15px;">История лечения</div>
             <div class="history-item">
@@ -421,7 +278,6 @@
                 <button class="history-btn" onclick="alert('Открываю снимок...')">Снимок</button>
             </div>
         </div>
-
         <div class="card">
             <div style="font-family: 'Mignon', serif; font-size: 24px; font-style: italic; margin-bottom: 10px;">Гайд по уходу</div>
             <div class="advice-item">
@@ -440,7 +296,6 @@
             <div style="color: var(--text-light); font-size: 13px; text-transform: uppercase; margin-bottom: 15px; font-family: 'PT Sans Narrow'; font-weight: 700;">Доступно</div>
             <button class="btn btn-yellow" onclick="alert('Ваша ссылка скопирована!')">Пригласить друга (+1000 ₽)</button>
         </div>
-
         <div class="card">
             <div style="font-family: 'Mignon', serif; font-size: 22px; margin-bottom: 10px;">Как прошел визит?</div>
             <div style="display: flex; gap: 10px;">
@@ -507,15 +362,20 @@
             }, 20);
         }
 
+        // ЛОГИКА ДЛЯ ВИДЕО
         window.addEventListener('load', () => {
+            const video = document.getElementById('splash-video');
+            const splash = document.getElementById('splash-screen');
+            
+            // Ждем 3 секунды, затем скрываем экран загрузки
             setTimeout(() => {
-                document.getElementById('splash-screen').classList.add('hidden');
+                splash.classList.add('hidden');
                 setTimeout(() => {
                     document.getElementById('push').classList.add('show');
                     setTimeout(() => { document.getElementById('push').classList.remove('show'); }, 5000);
                 }, 1000);
                 animateHealth();
-            }, 3000); 
+            }, 3000); // 3 секунды показа видео
         });
 
         function improveHealth() {
