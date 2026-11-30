@@ -9,6 +9,7 @@
     <link rel="icon" type="image/png" href="logo4.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- Верхняя панель телефона теперь будет желтой -->
     <meta name="theme-color" content="#F8E27D">
 
     <style>
@@ -32,7 +33,7 @@
         @import url('https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&display=swap');
 
         :root {
-            --bg: #FCFAED;           
+            --bg: #F8E27D; /* Основной фон теперь чистый желтый */
             --card: #FFFFFF;         
             --text: #272727;         
             --text-light: #AFA998;   
@@ -43,20 +44,17 @@
         
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         
-        /* ЕДИНЫЙ ФОН С ПОЛОСКАМИ ДЛЯ ВСЕГО САЙТА */
         body {
             font-family: 'Mignon', serif; 
-            background-color: #FFFFFF; 
-            /* Полоски точно как на логотипе: желтый и белый */
-            background-image: repeating-linear-gradient(90deg, #F8E27D 0px, #F8E27D 24px, #FFFFFF 24px, #FFFFFF 48px);
+            background-color: var(--bg); 
             color: var(--text); margin: 0; padding: 0;
             padding-bottom: 150px; overflow-x: hidden;
         }
 
-        /* ЭКРАН ЗАГРУЗКИ (ПРОЗРАЧНЫЙ ФОН, ЧТОБЫ ВИДНЕЛИСЬ ПОЛОСКИ) */
+        /* ЭКРАН ЗАГРУЗКИ */
         #splash-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: transparent; 
+            background-color: var(--bg); 
             display: flex; justify-content: center; align-items: center;
             z-index: 9999; transition: opacity 0.8s ease, visibility 0.8s ease;
         }
@@ -65,9 +63,6 @@
         .splash-container {
             width: 80%; 
             max-width: 350px; 
-            border-radius: 12px;
-            overflow: hidden;
-            /* Убрали тень, чтобы видео не выглядело как карточка */
         }
 
         #splash-video {
@@ -76,15 +71,13 @@
             display: block;
         }
 
-        /* ЭКРАНЫ (ФОН ПРОЗРАЧНЫЙ, ЧТОБЫ ВИДНЕЛИСЬ ПОЛОСКИ) */
         .screen { display: none; padding: 20px; max-width: 500px; margin: 0 auto; }
         .screen.active { display: block; animation: smoothFade 0.5s ease forwards; }
         @keyframes smoothFade { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
         
         h1 { font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 30px; margin: 10px 0 8px 0; text-align: center; letter-spacing: 1px; text-transform: uppercase; }
-        .subtitle { font-family: 'Mignon', serif; font-size: 18px; color: var(--text-light); font-style: italic; margin-bottom: 25px; text-align: center; }
+        .subtitle { font-family: 'Mignon', serif; font-size: 18px; color: var(--text); font-style: italic; margin-bottom: 25px; text-align: center; }
         
-        /* Карточки внутри (они остаются белыми, чтобы текст читался) */
         .card { background: var(--card); border-radius: 4px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid var(--border); }
         
         .form-group { margin-bottom: 15px; }
@@ -101,16 +94,15 @@
         /* ГЛАВНАЯ */
         .welcome-container { text-align: center; padding-top: 10px; }
         
-        /* Убираем фон под логотипом, он теперь просто висит на полосках */
+        /* Блок логотипа на чистом желтом фоне */
         .logo-header {
-            background-color: transparent;
             padding: 20px 0;
             display: flex;
             justify-content: center;
         }
 
         .logo-img { 
-            max-width: 180px; 
+            max-width: 220px; /* Чуть больше, чтобы было красиво */
             height: auto; 
             display: block;
         }
@@ -123,17 +115,15 @@
             text-transform: uppercase; 
             color: var(--text); 
             margin-bottom: 20px; 
-            background: rgba(255,255,255,0.7); /* Легкая подложка для читаемости */
-            display: inline-block;
-            padding: 4px 12px;
+            display: block;
         }
 
-        .highlight { background-color: var(--yellow); padding: 0 5px; display: inline; line-height: 1.2; }
-        .promo-banner { background: var(--yellow); color: var(--text); padding: 15px; border-radius: 4px; margin-bottom: 20px; font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 16px; text-align: center; letter-spacing: 0.5px; border: 1px solid var(--border);}
-        .welcome-manifest { font-family: 'Mignon', serif; font-style: italic; font-size: 22px; line-height: 1.3; margin-bottom: 25px; color: var(--text); background: rgba(255,255,255,0.8); padding: 15px; border-radius: 8px;}
+        .highlight { background-color: #fff; padding: 0 5px; display: inline; line-height: 1.2; }
+        .promo-banner { background: #fff; color: var(--text); padding: 15px; border-radius: 4px; margin-bottom: 20px; font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 16px; text-align: center; letter-spacing: 0.5px; border: 1px solid var(--border);}
+        .welcome-manifest { font-family: 'Mignon', serif; font-style: italic; font-size: 22px; line-height: 1.3; margin-bottom: 25px; color: var(--text); background: #fff; padding: 15px; border-radius: 8px; }
 
-        .menu-category { font-family: 'Mignon', serif; font-style: italic; font-size: 24px; margin: 25px 0 10px 0; text-align: center; color: var(--text); background: rgba(255,255,255,0.8); display: inline-block; padding: 5px 20px; border-radius: 4px;}
-        .menu-item { background: var(--card); border-radius: 4px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,0.02);}
+        .menu-category { font-family: 'Mignon', serif; font-style: italic; font-size: 24px; margin: 25px 0 10px 0; text-align: center; color: var(--text); background: #fff; display: inline-block; padding: 5px 20px; border-radius: 4px;}
+        .menu-item { background: var(--card); border-radius: 4px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); }
         .menu-title { font-family: 'PT Sans Narrow', sans-serif; font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;}
         .menu-price { font-family: 'Mignon', serif; font-size: 22px; font-style: italic; }
 
@@ -169,14 +159,14 @@
         .admin-btn { background: var(--yellow); color: var(--text); padding: 10px; border-radius: 0; border: none; font-weight: 700; margin-top: 10px; width: 100%; font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase;}
         .close-admin { position: absolute; top: 15px; right: 15px; background: none; border: none; color: white; font-size: 30px; cursor: pointer; }
 
-        .nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0 20px 0; z-index: 100; }
+        .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0 20px 0; z-index: 100; }
         .nav-btn { background: none; border: none; color: var(--text-light); font-family: 'PT Sans Narrow', sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 20%; transition: color 0.3s; letter-spacing: 0.5px;}
         .nav-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: stroke 0.3s;}
         .nav-btn.active { color: var(--text); border-top: 2px solid var(--yellow); padding-top: 8px; margin-top: -10px;}
 
-        .push-notification { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 400px; background: var(--yellow); border-radius: 4px; padding: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 2000; transition: top 0.5s ease; border: 1px solid var(--text); display: flex; align-items: center; gap: 15px; }
+        .push-notification { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 400px; background: #fff; border-radius: 4px; padding: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 2000; transition: top 0.5s ease; border: 1px solid var(--text); display: flex; align-items: center; gap: 15px; }
         .push-notification.show { top: 20px; }
-        .push-icon { width: 40px; height: 40px; background: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; font-weight: bold; font-family: 'Mignon'; font-size: 24px; }
+        .push-icon { width: 40px; height: 40px; background: var(--yellow); color: var(--text); display: flex; justify-content: center; align-items: center; font-weight: bold; font-family: 'Mignon'; font-size: 24px; }
         .push-text { flex: 1; }
         .push-title { font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; font-weight: 700; font-size: 15px; margin-bottom: 2px; color: var(--text); }
         .push-desc { font-family: 'Mignon', serif; font-size: 18px; color: var(--text); }
@@ -184,7 +174,7 @@
 </head>
 <body>
 
-    <!-- ЭКРАН ЗАГРУЗКИ (ПРОЗРАЧНЫЙ) -->
+    <!-- ЭКРАН ЗАГРУЗКИ -->
     <div id="splash-screen">
         <div class="splash-container">
             <video id="splash-video" autoplay muted playsinline loop>
@@ -230,6 +220,7 @@
     <div id="screen-home" class="screen active">
         <div class="welcome-container">
             
+            <!-- Картинка на чистом желтом фоне -->
             <div class="logo-header" onclick="secretClick()">
                 <img src="logo4.png" alt="Trent Logo" class="logo-img">
             </div>
@@ -281,7 +272,7 @@
         <div style="text-align: center;"><div class="menu-category">Ортопедия</div></div>
         <div class="menu-item"><div class="menu-title">Винир</div><div class="menu-price">от 85 000 ₽</div></div>
         <div class="menu-item"><div class="menu-title">Коронка</div><div class="menu-price">75 000 ₽</div></div>
-        <p style="text-align: center; font-size: 13px; color: var(--text-light); margin-top: 20px; font-family: 'PT Sans Narrow'; background: rgba(255,255,255,0.8); padding: 5px; border-radius: 4px;">* Не является публичной офертой</p>
+        <p style="text-align: center; font-size: 13px; color: var(--text); margin-top: 20px; font-family: 'PT Sans Narrow'; background: #fff; padding: 5px; border-radius: 4px;">* Не является публичной офертой</p>
     </div>
 
     <!-- 4. КАБИНЕТ -->
