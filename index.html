@@ -9,7 +9,6 @@
     <link rel="icon" type="image/png" href="logo4.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <!-- Цвет верхней панели телефона подстраиваем под желтый фон -->
     <meta name="theme-color" content="#F8E27D">
 
     <style>
@@ -49,26 +48,27 @@
             background-color: var(--bg); 
             color: var(--text); margin: 0; padding: 0;
             padding-bottom: 150px; overflow-x: hidden;
+            /* ОБЫЧНЫЙ ФОН ДЛЯ ВНУТРЕННИХ ЭКРАНОВ (без полосок) */
             background-image: repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(248, 226, 125, 0.1) 20px, rgba(248, 226, 125, 0.1) 40px);
         }
 
-        /* ЭКРАН ЗАГРУЗКИ (СЛИВАЕТСЯ С ЛОГОТИПОМ) */
+        /* ЭКРАН ЗАГРУЗКИ С ПОЛОСКАМИ */
         #splash-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            /* Фон экрана загрузки - точная копия желтого фона картинки */
-            background-color: #F8E27D; 
+            background-color: #FFFFFF; 
+            /* ВОТ ТУТ НАСТОЯЩИЕ ПОЛОСКИ (желтый и белый) */
+            background-image: repeating-linear-gradient(90deg, #F8E27D 0px, #F8E27D 20px, #FFFFFF 20px, #FFFFFF 40px);
             display: flex; justify-content: center; align-items: center;
             z-index: 9999; transition: opacity 0.8s ease, visibility 0.8s ease;
         }
         #splash-screen.hidden { opacity: 0; visibility: hidden; }
         
-        /* Контейнер для видео, чтобы оно не было на весь экран */
         .splash-container {
             width: 80%; 
             max-width: 350px; 
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15); /* Легкая тень, чтобы видео выделялось на желтом */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
         }
 
         #splash-video {
@@ -97,19 +97,21 @@
         .btn-good { background: #E8F5E9; color: #2E7D32; }
         .btn-bad { background: #FFEBEE; color: #C62828; }
 
-        /* ГЛАВНАЯ - БЛОК ЛОГОТИПА */
+        /* ГЛАВНАЯ С ПОЛОСКАМИ */
         .welcome-container { text-align: center; padding-top: 0; }
         
         .logo-header {
-            background-color: #F8E27D; /* Тот же желтый, что и на экране загрузки */
-            padding: 30px 20px;
-            margin: -20px -20px 20px -20px; /* Растягиваем на всю ширину */
+            /* Тут тоже полоски, чтобы логотип сливался */
+            background-color: #FFFFFF;
+            background-image: repeating-linear-gradient(90deg, #F8E27D 0px, #F8E27D 20px, #FFFFFF 20px, #FFFFFF 40px);
+            padding: 40px 20px;
+            margin: -20px -20px 20px -20px; 
             display: flex;
             justify-content: center;
         }
 
         .logo-img { 
-            max-width: 170px; /* Уменьшенный размер */
+            max-width: 170px; 
             height: auto; 
             display: block;
         }
@@ -226,9 +228,8 @@
     <div id="screen-home" class="screen active">
         <div class="welcome-container">
             
-            <!-- Блок логотипа с желтым фоном -->
+            <!-- Блок логотипа с полосками -->
             <div class="logo-header" onclick="secretClick()">
-                <!-- ИМЯ ФАЙЛА ИЗМЕНЕНО НА logo4.png -->
                 <img src="logo4.png" alt="Trent Logo" class="logo-img">
             </div>
             
