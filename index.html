@@ -9,31 +9,22 @@
     <link rel="icon" type="image/png" href="logo4.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <!-- Верхняя панель телефона теперь будет желтой -->
     <meta name="theme-color" content="#F8E27D">
 
     <style>
-        /* ПОДКЛЮЧАЕМ ШРИФТЫ */
         @font-face {
             font-family: 'Mignon';
-            src: url('Mignon-Regular.otf') format('opentype'),
-                 url('Mignon-Regular.ttf') format('truetype');
-            font-weight: normal;
-            font-style: normal;
-            font-display: swap;
+            src: url('Mignon-Regular.otf') format('opentype'), url('Mignon-Regular.ttf') format('truetype');
+            font-weight: normal; font-style: normal; font-display: swap;
         }
         @font-face {
             font-family: 'Mignon';
-            src: url('Mignon-MediumIt.otf') format('opentype'),
-                 url('Mignon-MediumIt-2.ttf') format('truetype');
-            font-weight: normal;
-            font-style: italic;
-            font-display: swap;
+            src: url('Mignon-MediumIt.otf') format('opentype'), url('Mignon-MediumIt-2.ttf') format('truetype');
+            font-weight: normal; font-style: italic; font-display: swap;
         }
         @import url('https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&display=swap');
 
         :root {
-            --bg: #F8E27D; /* Основной фон теперь чистый желтый */
             --card: #FFFFFF;         
             --text: #272727;         
             --text-light: #AFA998;   
@@ -44,9 +35,12 @@
         
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         
+        /* ЕДИНЫЙ ФОН С ПОЛОСКАМИ НА ВЕСЬ САЙТ */
         body {
             font-family: 'Mignon', serif; 
-            background-color: var(--bg); 
+            background-color: #FFFFFF; 
+            /* Полоски точно как на логотипе */
+            background-image: repeating-linear-gradient(90deg, #F8E27D 0px, #F8E27D 24px, #FFFFFF 24px, #FFFFFF 48px);
             color: var(--text); margin: 0; padding: 0;
             padding-bottom: 150px; overflow-x: hidden;
         }
@@ -54,38 +48,30 @@
         /* ЭКРАН ЗАГРУЗКИ */
         #splash-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: var(--bg); 
+            background-color: rgba(255,255,255,0.8); /* Легкая белесая вуаль, чтобы видео выделялось */
+            backdrop-filter: blur(5px);
             display: flex; justify-content: center; align-items: center;
             z-index: 9999; transition: opacity 0.8s ease, visibility 0.8s ease;
         }
         #splash-screen.hidden { opacity: 0; visibility: hidden; }
-        
-        .splash-container {
-            width: 80%; 
-            max-width: 350px; 
-        }
-
-        #splash-video {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
+        .splash-container { width: 80%; max-width: 350px; }
+        #splash-video { width: 100%; height: auto; display: block; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);}
 
         .screen { display: none; padding: 20px; max-width: 500px; margin: 0 auto; }
         .screen.active { display: block; animation: smoothFade 0.5s ease forwards; }
         @keyframes smoothFade { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
         
-        h1 { font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 30px; margin: 10px 0 8px 0; text-align: center; letter-spacing: 1px; text-transform: uppercase; }
-        .subtitle { font-family: 'Mignon', serif; font-size: 18px; color: var(--text); font-style: italic; margin-bottom: 25px; text-align: center; }
+        h1 { font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 30px; margin: 10px 0 8px 0; text-align: center; letter-spacing: 1px; text-transform: uppercase; background: rgba(255,255,255,0.9); display: inline-block; padding: 5px 20px; border-radius: 4px;}
+        .subtitle { font-family: 'Mignon', serif; font-size: 18px; color: var(--text); font-style: italic; margin-bottom: 25px; text-align: center; background: rgba(255,255,255,0.9); display: inline-block; padding: 5px 15px; border-radius: 4px;}
         
-        .card { background: var(--card); border-radius: 4px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+        .card { background: var(--card); border-radius: 8px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid var(--border); }
         
         .form-group { margin-bottom: 15px; }
         label { font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; display: block; font-size: 14px; color: var(--text); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
         input, select, textarea { width: 100%; padding: 15px; border: 1px solid var(--border); border-radius: 4px; font-size: 18px; background: #F9F9F9; outline: none; font-family: 'Mignon', serif; transition: all 0.4s ease; color: var(--text); }
         input:focus, select:focus, textarea:focus { border-color: var(--text); background: #fff; }
 
-        .btn { width: 100%; padding: 16px; background: var(--text); color: white; border: none; border-radius: 4px; font-family: 'PT Sans Narrow', sans-serif; font-size: 18px; font-weight: 700; text-transform: uppercase; cursor: pointer; transition: all 0.3s ease; margin-top: 10px; letter-spacing: 1px; }
+        .btn { width: 100%; padding: 16px; background: var(--text); color: white; border: none; border-radius: 8px; font-family: 'PT Sans Narrow', sans-serif; font-size: 18px; font-weight: 700; text-transform: uppercase; cursor: pointer; transition: all 0.3s ease; margin-top: 10px; letter-spacing: 1px; }
         .btn:active { transform: scale(0.98); opacity: 0.9; }
         .btn-yellow { background: var(--yellow); color: var(--text); border: 1px solid var(--text); }
         .btn-good { background: #E8F5E9; color: #2E7D32; }
@@ -94,15 +80,18 @@
         /* ГЛАВНАЯ */
         .welcome-container { text-align: center; padding-top: 10px; }
         
-        /* Блок логотипа на чистом желтом фоне */
+        /* Логотип растянут на всю ширину, чтобы его полоски сливались с фоном */
         .logo-header {
-            padding: 20px 0;
+            padding: 0;
+            margin: -20px -20px 20px -20px;
             display: flex;
             justify-content: center;
+            overflow: hidden;
         }
 
         .logo-img { 
-            max-width: 220px; /* Чуть больше, чтобы было красиво */
+            width: 100%; /* На всю ширину экрана */
+            max-width: none;
             height: auto; 
             display: block;
         }
@@ -115,15 +104,18 @@
             text-transform: uppercase; 
             color: var(--text); 
             margin-bottom: 20px; 
-            display: block;
+            background: rgba(255,255,255,0.9); 
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
         }
 
         .highlight { background-color: #fff; padding: 0 5px; display: inline; line-height: 1.2; }
-        .promo-banner { background: #fff; color: var(--text); padding: 15px; border-radius: 4px; margin-bottom: 20px; font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 16px; text-align: center; letter-spacing: 0.5px; border: 1px solid var(--border);}
-        .welcome-manifest { font-family: 'Mignon', serif; font-style: italic; font-size: 22px; line-height: 1.3; margin-bottom: 25px; color: var(--text); background: #fff; padding: 15px; border-radius: 8px; }
+        .promo-banner { background: var(--yellow); color: var(--text); padding: 15px; border-radius: 8px; margin-bottom: 20px; font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 16px; text-align: center; letter-spacing: 0.5px; border: 1px solid var(--text);}
+        .welcome-manifest { font-family: 'Mignon', serif; font-style: italic; font-size: 22px; line-height: 1.3; margin-bottom: 25px; color: var(--text); background: rgba(255,255,255,0.9); padding: 15px; border-radius: 8px;}
 
-        .menu-category { font-family: 'Mignon', serif; font-style: italic; font-size: 24px; margin: 25px 0 10px 0; text-align: center; color: var(--text); background: #fff; display: inline-block; padding: 5px 20px; border-radius: 4px;}
-        .menu-item { background: var(--card); border-radius: 4px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); }
+        .menu-category { font-family: 'Mignon', serif; font-style: italic; font-size: 24px; margin: 25px 0 10px 0; text-align: center; color: var(--text); background: rgba(255,255,255,0.9); display: inline-block; padding: 5px 20px; border-radius: 4px;}
+        .menu-item { background: var(--card); border-radius: 8px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,0.02);}
         .menu-title { font-family: 'PT Sans Narrow', sans-serif; font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;}
         .menu-price { font-family: 'Mignon', serif; font-size: 22px; font-style: italic; }
 
@@ -159,14 +151,14 @@
         .admin-btn { background: var(--yellow); color: var(--text); padding: 10px; border-radius: 0; border: none; font-weight: 700; margin-top: 10px; width: 100%; font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase;}
         .close-admin { position: absolute; top: 15px; right: 15px; background: none; border: none; color: white; font-size: 30px; cursor: pointer; }
 
-        .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0 20px 0; z-index: 100; }
+        .nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0 20px 0; z-index: 100; }
         .nav-btn { background: none; border: none; color: var(--text-light); font-family: 'PT Sans Narrow', sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 20%; transition: color 0.3s; letter-spacing: 0.5px;}
         .nav-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: stroke 0.3s;}
         .nav-btn.active { color: var(--text); border-top: 2px solid var(--yellow); padding-top: 8px; margin-top: -10px;}
 
-        .push-notification { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 400px; background: #fff; border-radius: 4px; padding: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 2000; transition: top 0.5s ease; border: 1px solid var(--text); display: flex; align-items: center; gap: 15px; }
+        .push-notification { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 400px; background: var(--yellow); border-radius: 4px; padding: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 2000; transition: top 0.5s ease; border: 1px solid var(--text); display: flex; align-items: center; gap: 15px; }
         .push-notification.show { top: 20px; }
-        .push-icon { width: 40px; height: 40px; background: var(--yellow); color: var(--text); display: flex; justify-content: center; align-items: center; font-weight: bold; font-family: 'Mignon'; font-size: 24px; }
+        .push-icon { width: 40px; height: 40px; background: #fff; color: var(--text); display: flex; justify-content: center; align-items: center; font-weight: bold; font-family: 'Mignon'; font-size: 24px; }
         .push-text { flex: 1; }
         .push-title { font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; font-weight: 700; font-size: 15px; margin-bottom: 2px; color: var(--text); }
         .push-desc { font-family: 'Mignon', serif; font-size: 18px; color: var(--text); }
@@ -174,7 +166,6 @@
 </head>
 <body>
 
-    <!-- ЭКРАН ЗАГРУЗКИ -->
     <div id="splash-screen">
         <div class="splash-container">
             <video id="splash-video" autoplay muted playsinline loop>
@@ -220,7 +211,7 @@
     <div id="screen-home" class="screen active">
         <div class="welcome-container">
             
-            <!-- Картинка на чистом желтом фоне -->
+            <!-- Картинка логотипа растянута на всю ширину -->
             <div class="logo-header" onclick="secretClick()">
                 <img src="logo4.png" alt="Trent Logo" class="logo-img">
             </div>
@@ -238,8 +229,8 @@
 
     <!-- 2. ЗАПИСЬ -->
     <div id="screen-booking" class="screen">
-        <h1>Запись</h1>
-        <div class="subtitle">Выберите время</div>
+        <div style="text-align: center;"><h1>Запись</h1></div>
+        <div style="text-align: center;"><div class="subtitle">Выберите время</div></div>
         <div class="card">
             <div class="form-group"><label>Имя</label><input type="text" id="name" placeholder="Ваше имя"></div>
             <div class="form-group"><label>Телефон</label><input type="tel" id="phone" placeholder="+7 (___) ___-__-__"></div>
@@ -258,7 +249,7 @@
     <!-- 3. МЕНЮ -->
     <div id="screen-menu" class="screen">
         <div style="text-align: center; margin-bottom: 20px;"><h1>Меню</h1></div>
-        <div class="subtitle">Услуги и цены</div>
+        <div style="text-align: center;"><div class="subtitle">Услуги и цены</div></div>
         <div style="text-align: center;"><div class="menu-category">Консультация</div></div>
         <div class="menu-item"><div class="menu-title">Консультация врача</div><div class="menu-price">3 000 ₽</div></div>
         <div style="text-align: center;"><div class="menu-category">Диагностика</div></div>
@@ -272,13 +263,13 @@
         <div style="text-align: center;"><div class="menu-category">Ортопедия</div></div>
         <div class="menu-item"><div class="menu-title">Винир</div><div class="menu-price">от 85 000 ₽</div></div>
         <div class="menu-item"><div class="menu-title">Коронка</div><div class="menu-price">75 000 ₽</div></div>
-        <p style="text-align: center; font-size: 13px; color: var(--text); margin-top: 20px; font-family: 'PT Sans Narrow'; background: #fff; padding: 5px; border-radius: 4px;">* Не является публичной офертой</p>
+        <p style="text-align: center; font-size: 13px; color: var(--text); margin-top: 20px; font-family: 'PT Sans Narrow'; background: rgba(255,255,255,0.9); padding: 5px; border-radius: 4px;">* Не является публичной офертой</p>
     </div>
 
     <!-- 4. КАБИНЕТ -->
     <div id="screen-account" class="screen">
-        <h1>Кабинет</h1>
-        <div class="subtitle">Ваша история</div>
+        <div style="text-align: center;"><h1>Кабинет</h1></div>
+        <div style="text-align: center;"><div class="subtitle">Ваша история</div></div>
         <div class="card">
             <div class="health-widget">
                 <div class="health-circle" id="health-circle">
@@ -313,8 +304,8 @@
 
     <!-- 5. БОНУСЫ -->
     <div id="screen-bonus" class="screen">
-        <h1>Забота</h1>
-        <div class="subtitle">Бонусы и друзья</div>
+        <div style="text-align: center;"><h1>Забота</h1></div>
+        <div style="text-align: center;"><div class="subtitle">Бонусы и друзья</div></div>
         <div class="card" style="text-align: center; padding: 15px;">
             <div style="font-size: 64px; color: var(--text); font-family: 'Mignon', serif; font-style: italic;">1 500 ₽</div>
             <div style="color: var(--text-light); font-size: 13px; text-transform: uppercase; margin-bottom: 15px; font-family: 'PT Sans Narrow'; font-weight: 700;">Доступно</div>
