@@ -29,7 +29,6 @@
             font-style: italic;
             font-display: swap;
         }
-        
         @import url('https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&display=swap');
 
         :root {
@@ -52,20 +51,26 @@
             background-image: repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(248, 226, 125, 0.1) 20px, rgba(248, 226, 125, 0.1) 40px);
         }
 
-        /* ЭКРАН ЗАГРУЗКИ С ВИДЕО */
+        /* ЭКРАН ЗАГРУЗКИ (МИНИ-АНИМАЦИЯ) */
         #splash-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background-color: var(--bg); display: flex; justify-content: center; align-items: center;
             z-index: 9999; transition: opacity 0.8s ease, visibility 0.8s ease;
-            overflow: hidden;
         }
         #splash-screen.hidden { opacity: 0; visibility: hidden; }
         
-        /* Стиль для видео */
+        .splash-container {
+            width: 70%; 
+            max-width: 300px; /* Ограничиваем размер, чтобы было как мини-анимация */
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
         #splash-video {
             width: 100%;
-            height: 100%;
-            object-fit: cover; /* Чтобы видео заполнило весь экран */
+            height: auto;
+            display: block;
         }
 
         .screen { display: none; padding: 20px; max-width: 500px; margin: 0 auto; }
@@ -88,22 +93,38 @@
         .btn-good { background: #E8F5E9; color: #2E7D32; }
         .btn-bad { background: #FFEBEE; color: #C62828; }
 
-        .welcome-container { text-align: center; padding-top: 20px; }
+        /* ГЛАВНАЯ - СЛИВАЮЩИЙСЯ ФОН И ЛОГОТИП */
+        .welcome-container { text-align: center; padding-top: 10px; }
         
-        /* ЛОГОТИП НА ГЛАВНОЙ (с защитой от квадратика) */
+        .logo-header {
+            background-color: #F8E27D; /* Цвет фона ровно под картинку */
+            /* Если хочешь добавить полоски, как на картинке, добавь сюда repeating-linear-gradient. Но пока делаем просто желтый. */
+            padding: 30px 20px;
+            margin: -20px -20px 20px -20px; /* Растягиваем на всю ширину */
+            border-bottom: 1px solid #E5C95B; /* Аккуратная тень/граница */
+            display: flex;
+            justify-content: center;
+        }
+
         .logo-img { 
-            max-width: 85%; 
+            max-width: 160px; /* Уменьшили размер логотипа */
             height: auto; 
-            margin: 0 auto 20px auto; 
             display: block;
-            min-height: 100px; /* Чтобы не было пустоты, если картинка не загрузится */
         }
         
-        .logo-desc { font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 6px; text-transform: uppercase; color: var(--text); margin-bottom: 30px; }
+        .logo-desc { 
+            font-family: 'PT Sans Narrow', sans-serif; 
+            font-weight: 700; 
+            font-size: 14px; 
+            letter-spacing: 6px; 
+            text-transform: uppercase; 
+            color: var(--text); 
+            margin-bottom: 20px; 
+        }
 
         .highlight { background-color: var(--yellow); padding: 0 5px; display: inline; line-height: 1.2; }
         .promo-banner { background: var(--yellow); color: var(--text); padding: 15px; border-radius: 4px; margin-bottom: 20px; font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 16px; text-align: center; letter-spacing: 0.5px;}
-        .welcome-manifest { font-family: 'Mignon', serif; font-style: italic; font-size: 24px; line-height: 1.3; margin-bottom: 25px; color: var(--text); }
+        .welcome-manifest { font-family: 'Mignon', serif; font-style: italic; font-size: 22px; line-height: 1.3; margin-bottom: 25px; color: var(--text); }
 
         .menu-category { font-family: 'Mignon', serif; font-style: italic; font-size: 24px; margin: 25px 0 10px 0; text-align: center; color: var(--text); border-bottom: 1px solid var(--yellow); padding-bottom: 5px;}
         .menu-item { background: var(--card); border-radius: 4px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); }
@@ -157,12 +178,13 @@
 </head>
 <body>
 
-    <!-- ЭКРАН ЗАГРУЗКИ С ВИДЕО -->
+    <!-- ЭКРАН ЗАГРУЗКИ (ВИДЕО В РАМКАХ) -->
     <div id="splash-screen">
-        <video id="splash-video" autoplay muted playsinline>
-            <!-- Заменил название на твой файл -->
-            <source src="6164570381522798548.mov" type="video/mp4">
-        </video>
+        <div class="splash-container">
+            <video id="splash-video" autoplay muted playsinline loop>
+                <source src="6164570381522798548.mov" type="video/mp4">
+            </video>
+        </div>
     </div>
 
     <div id="push" class="push-notification">
@@ -198,15 +220,22 @@
         </div>
     </div>
 
-    <!-- 1. ГЛАВНАЯ -->
+    <!-- 1. ГЛАВНАЯ (СЛИВАЮЩИЙСЯ ФОН) -->
     <div id="screen-home" class="screen active">
         <div class="welcome-container">
-            <!-- Секретный клик на картинку -->
-            <img src="logo.png" alt="Trent Logo" class="logo-img" onclick="secretClick()">
+            
+            <!-- Блок логотипа с желтым фоном -->
+            <div class="logo-header" onclick="secretClick()">
+                <!-- Замени logo.png на название твоей картинки на GitHub, если нужно -->
+                <img src="logo.png" alt="Trent Logo" class="logo-img">
+            </div>
+            
             <div class="logo-desc">Dental Boutique</div>
+            
             <div class="promo-banner">
                 <span class="highlight">Дарим 10% скидки</span><br>на профессиональную гигиену
             </div>
+
             <div class="welcome-manifest">Рутина заботы о себе — это вдохновение. Вернуться в стоматологию? С радостью!</div>
             <button class="btn btn-yellow" onclick="showScreen('booking', document.querySelectorAll('.nav-btn')[1])">Записаться на прием</button>
         </div>
