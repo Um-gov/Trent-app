@@ -12,7 +12,7 @@
     <meta name="theme-color" content="#FCFAED">
 
     <style>
-        /* ПОДКЛЮЧАЕМ ТВОИ ШРИФТЫ (с точными названиями как на GitHub) */
+        /* ПОДКЛЮЧАЕМ ШРИФТЫ ИЗ ГАЙДЛАЙНА */
         @font-face {
             font-family: 'Mignon';
             src: url('Mignon-Regular.otf') format('opentype'),
@@ -29,6 +29,9 @@
             font-style: italic;
             font-display: swap;
         }
+        
+        /* PT Sans Narrow - подключаем через Google Fonts, так как файлов на GitHub нет, а он бесплатный */
+        @import url('https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&display=swap');
 
         :root {
             --bg: #FCFAED;           
@@ -43,6 +46,7 @@
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         
         body {
+            /* ОСНОВНОЙ ТЕКСТ - MIGNON */
             font-family: 'Mignon', serif; 
             background-color: var(--bg); 
             color: var(--text); margin: 0; padding: 0;
@@ -56,7 +60,9 @@
             z-index: 9999; transition: opacity 0.8s ease, visibility 0.8s ease;
         }
         #splash-screen.hidden { opacity: 0; visibility: hidden; }
+        
         .splash-text {
+            /* ЛОГОТИП - MIGNON */
             font-family: 'Mignon', serif; font-size: 90px; color: var(--text);
             letter-spacing: -2px; animation: pulse 1.5s infinite alternate ease-in-out;
         }
@@ -67,43 +73,165 @@
         .screen.active { display: block; animation: smoothFade 0.5s ease forwards; }
         @keyframes smoothFade { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
         
-        h1 { font-family: 'Mignon', serif; font-style: italic; font-weight: 700; font-size: 32px; margin: 10px 0 8px 0; text-align: center; letter-spacing: 1px; }
-        .subtitle { font-family: 'Mignon', serif; font-size: 18px; color: var(--text-light); font-style: italic; margin-bottom: 25px; text-align: center; }
+        /* ЗАГОЛОВКИ - PT SANS NARROW BOLD */
+        h1 { 
+            font-family: 'PT Sans Narrow', sans-serif; 
+            font-weight: 700; 
+            font-size: 30px; 
+            margin: 10px 0 8px 0; 
+            text-align: center; 
+            letter-spacing: 1px; 
+            text-transform: uppercase;
+        }
+        
+        /* ПОДЗАГОЛОВКИ - MIGNON ITALIC */
+        .subtitle { 
+            font-family: 'Mignon', serif; 
+            font-size: 18px; 
+            color: var(--text-light); 
+            font-style: italic; 
+            margin-bottom: 25px; 
+            text-align: center; 
+        }
         
         .card { background: var(--card); border-radius: 4px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); border: 1px solid var(--border); }
         
         .form-group { margin-bottom: 15px; }
-        label { font-family: 'Mignon', serif; font-weight: 700; display: block; font-size: 14px; color: var(--text); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
-        input, select, textarea { width: 100%; padding: 15px; border: 1px solid var(--border); border-radius: 4px; font-size: 18px; background: #F9F9F9; outline: none; font-family: 'Mignon', serif; transition: all 0.4s ease; }
+        
+        /* ЛЕЙБЛЫ ФОРМ - PT SANS NARROW */
+        label { 
+            font-family: 'PT Sans Narrow', sans-serif; 
+            font-weight: 700; 
+            display: block; 
+            font-size: 14px; 
+            color: var(--text); 
+            margin-bottom: 5px; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+        }
+        
+        /* ПОЛЯ ВВОДА - MIGNON */
+        input, select, textarea { 
+            width: 100%; 
+            padding: 15px; 
+            border: 1px solid var(--border); 
+            border-radius: 4px; 
+            font-size: 18px; 
+            background: #F9F9F9; 
+            outline: none; 
+            font-family: 'Mignon', serif; 
+            transition: all 0.4s ease; 
+            color: var(--text);
+        }
         input:focus, select:focus, textarea:focus { border-color: var(--text); background: #fff; }
 
-        .btn { width: 100%; padding: 16px; background: var(--text); color: white; border: none; border-radius: 4px; font-family: 'Mignon', serif; font-size: 18px; font-weight: 700; text-transform: uppercase; cursor: pointer; transition: all 0.3s ease; margin-top: 10px; letter-spacing: 1px; }
+        /* КНОПКИ - PT SANS NARROW BOLD */
+        .btn { 
+            width: 100%; 
+            padding: 16px; 
+            background: var(--text); 
+            color: white; 
+            border: none; 
+            border-radius: 4px; 
+            font-family: 'PT Sans Narrow', sans-serif; 
+            font-size: 18px; 
+            font-weight: 700; 
+            text-transform: uppercase; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            margin-top: 10px; 
+            letter-spacing: 1px; 
+        }
         .btn:active { transform: scale(0.98); opacity: 0.9; }
         .btn-yellow { background: var(--yellow); color: var(--text); }
         .btn-good { background: #E8F5E9; color: #2E7D32; }
         .btn-bad { background: #FFEBEE; color: #C62828; }
 
         .welcome-container { text-align: center; padding-top: 20px; }
-        .logo-text { font-family: 'Mignon', serif; font-size: 80px; margin-bottom: 0; letter-spacing: -1px; color: var(--text); line-height: 1; }
-        .logo-text .italic { font-style: italic; }
-        .logo-desc { font-family: 'Mignon', serif; font-size: 14px; letter-spacing: 6px; text-transform: uppercase; color: var(--text); margin-bottom: 30px; font-weight: 700;}
+        
+        /* ЛОГОТИП НА ГЛАВНОЙ */
+        .logo-img { 
+            max-width: 85%; 
+            height: auto; 
+            margin: 0 auto 20px auto; 
+            display: block;
+        }
+        
+        /* ОПИСАНИЕ ЛОГОТИПА - PT SANS NARROW */
+        .logo-desc { 
+            font-family: 'PT Sans Narrow', sans-serif; 
+            font-weight: 700; 
+            font-size: 14px; 
+            letter-spacing: 6px; 
+            text-transform: uppercase; 
+            color: var(--text); 
+            margin-bottom: 30px; 
+        }
 
         .highlight { background-color: var(--yellow); padding: 0 5px; display: inline; line-height: 1.2; }
-        .promo-banner { background: var(--yellow); color: var(--text); padding: 15px; border-radius: 4px; margin-bottom: 20px; font-family: 'Mignon', serif; font-weight: 700; font-size: 16px; text-align: center; letter-spacing: 0.5px;}
-        .welcome-manifest { font-family: 'Mignon', serif; font-style: italic; font-size: 24px; line-height: 1.3; margin-bottom: 25px; color: var(--text); }
+        
+        /* БАННЕР - PT SANS NARROW */
+        .promo-banner { 
+            background: var(--yellow); 
+            color: var(--text); 
+            padding: 15px; 
+            border-radius: 4px; 
+            margin-bottom: 20px; 
+            font-family: 'PT Sans Narrow', sans-serif; 
+            font-weight: 700; 
+            font-size: 16px; 
+            text-align: center; 
+            letter-spacing: 0.5px;
+        }
+        
+        /* МАНИФЕСТ - MIGNON ITALIC */
+        .welcome-manifest { 
+            font-family: 'Mignon', serif; 
+            font-style: italic; 
+            font-size: 24px; 
+            line-height: 1.3; 
+            margin-bottom: 25px; 
+            color: var(--text); 
+        }
 
-        .menu-category { font-family: 'Mignon', serif; font-style: italic; font-size: 24px; margin: 25px 0 10px 0; text-align: center; color: var(--text); border-bottom: 1px solid var(--yellow); padding-bottom: 5px;}
+        /* КАТЕГОРИИ МЕНЮ - MIGNON ITALIC */
+        .menu-category { 
+            font-family: 'Mignon', serif; 
+            font-style: italic; 
+            font-size: 24px; 
+            margin: 25px 0 10px 0; 
+            text-align: center; 
+            color: var(--text); 
+            border-bottom: 1px solid var(--yellow); 
+            padding-bottom: 5px;
+        }
+        
         .menu-item { background: var(--card); border-radius: 4px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); }
-        .menu-title { font-family: 'Mignon', serif; font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;}
-        .menu-price { font-family: 'Mignon', serif; font-size: 22px; font-style: italic; }
+        
+        /* НАЗВАНИЯ УСЛУГ - PT SANS NARROW */
+        .menu-title { 
+            font-family: 'PT Sans Narrow', sans-serif; 
+            font-size: 18px; 
+            font-weight: 700; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+        }
+        
+        /* ЦЕНЫ - MIGNON ITALIC */
+        .menu-price { 
+            font-family: 'Mignon', serif; 
+            font-size: 22px; 
+            font-style: italic; 
+        }
 
         .anxiety-container { background: #F9F9F9; padding: 15px; border-radius: 4px; border: 1px solid var(--border); margin-bottom: 10px;}
-        .anxiety-header { display: flex; justify-content: space-between; margin-bottom: 10px; font-family: 'Mignon', serif; font-size: 15px; font-weight: 700; text-transform: uppercase;}
+        .anxiety-header { display: flex; justify-content: space-between; margin-bottom: 10px; font-family: 'PT Sans Narrow', sans-serif; font-size: 15px; font-weight: 700; text-transform: uppercase;}
         .anxiety-status { font-family: 'Mignon', serif; font-size: 22px; color: var(--text); font-style: italic; text-transform: none; font-weight: 400;}
+        
         input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; margin: 10px 0; padding: 0; }
         input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 24px; width: 24px; border-radius: 0; background: var(--yellow); border: 2px solid var(--text); cursor: pointer; margin-top: -10px; }
         input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; background: var(--text-light); border-radius: 0; }
-        .anxiety-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-light); margin-top: 5px; font-family: 'Mignon', serif; text-transform: uppercase; font-weight: 700;}
+        .anxiety-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-light); margin-top: 5px; font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; font-weight: 700;}
 
         .health-widget { display: flex; align-items: center; justify-content: space-between; }
         .health-circle {
@@ -119,27 +247,27 @@
             position: relative; font-family: 'Mignon', serif; font-size: 28px; font-weight: 600; color: var(--text);
         }
         .health-text { flex: 1; padding-left: 20px; }
-        .health-text h4 { font-family: 'Mignon', serif; text-transform: uppercase; font-size: 18px; margin: 0 0 5px 0; font-weight: 700;}
+        .health-text h4 { font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; font-size: 18px; margin: 0 0 5px 0; font-weight: 700;}
         .health-text p { font-family: 'Mignon', serif; font-size: 18px; margin: 0; color: var(--text-light); line-height: 1.3;}
-        .health-status { display: inline-block; margin-top: 8px; padding: 3px 8px; background: #E8F5E9; color: #2E7D32; font-family: 'Mignon', serif; font-size: 12px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;}
+        .health-status { display: inline-block; margin-top: 8px; padding: 3px 8px; background: #E8F5E9; color: #2E7D32; font-family: 'PT Sans Narrow', sans-serif; font-size: 12px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;}
 
         .advice-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
         .advice-item:last-child { border-bottom: none; }
-        .advice-item h4 { font-family: 'Mignon', serif; text-transform: uppercase; margin: 0 0 5px 0; font-size: 18px; font-weight: 700;}
+        .advice-item h4 { font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; margin: 0 0 5px 0; font-size: 18px; font-weight: 700;}
         .advice-item p { font-family: 'Mignon', serif; margin: 0; font-size: 20px; color: var(--text); line-height: 1.3;}
         
         .history-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 18px; }
         .history-item:last-child { border-bottom: none; }
-        .history-btn { background: none; border: 1px solid var(--text); color: var(--text); border-radius: 0; padding: 5px 10px; font-size: 14px; font-family: 'Mignon', serif; text-transform: uppercase; font-weight: 700;}
+        .history-btn { background: none; border: 1px solid var(--text); color: var(--text); border-radius: 0; padding: 5px 10px; font-size: 14px; font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; font-weight: 700;}
 
         #admin-panel { display: none; background: var(--text); color: white; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1000; overflow-y: auto; padding: 20px; padding-bottom: 100px;}
         #admin-panel h2 { font-family: 'Mignon', serif; font-size: 32px; margin-bottom: 20px; color: var(--yellow); font-style: italic;}
         .admin-card { background: #333; border-radius: 4px; padding: 15px; margin-bottom: 15px; font-family: 'Mignon', serif; font-size: 18px;}
-        .admin-btn { background: var(--yellow); color: var(--text); padding: 10px; border-radius: 0; border: none; font-weight: 700; margin-top: 10px; width: 100%; font-family: 'Mignon', serif; text-transform: uppercase;}
+        .admin-btn { background: var(--yellow); color: var(--text); padding: 10px; border-radius: 0; border: none; font-weight: 700; margin-top: 10px; width: 100%; font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase;}
         .close-admin { position: absolute; top: 15px; right: 15px; background: none; border: none; color: white; font-size: 30px; cursor: pointer; }
 
         .nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0 20px 0; z-index: 100; }
-        .nav-btn { background: none; border: none; color: var(--text-light); font-family: 'Mignon', serif; font-size: 12px; font-weight: 700; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 20%; transition: color 0.3s; letter-spacing: 0.5px;}
+        .nav-btn { background: none; border: none; color: var(--text-light); font-family: 'PT Sans Narrow', sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 20%; transition: color 0.3s; letter-spacing: 0.5px;}
         .nav-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: stroke 0.3s;}
         .nav-btn.active { color: var(--text); border-top: 2px solid var(--yellow); padding-top: 8px; margin-top: -10px;}
 
@@ -152,16 +280,18 @@
         .push-notification.show { top: 20px; }
         .push-icon { width: 40px; height: 40px; background: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; font-weight: bold; font-family: 'Mignon'; font-size: 24px; }
         .push-text { flex: 1; }
-        .push-title { font-family: 'Mignon', serif; text-transform: uppercase; font-weight: 700; font-size: 15px; margin-bottom: 2px; color: var(--text); }
+        .push-title { font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; font-weight: 700; font-size: 15px; margin-bottom: 2px; color: var(--text); }
         .push-desc { font-family: 'Mignon', serif; font-size: 18px; color: var(--text); }
     </style>
 </head>
 <body>
 
+    <!-- ЭКРАН ЗАГРУЗКИ (ТОЛЬКО ТЕКСТ) -->
     <div id="splash-screen">
         <div class="splash-text">T<span class="italic">rent</span></div>
     </div>
 
+    <!-- PUSH -->
     <div id="push" class="push-notification">
         <div class="push-icon">T</div>
         <div class="push-text">
@@ -170,19 +300,19 @@
         </div>
     </div>
 
-    <!-- СКРЫТАЯ ПАНЕЛЬ -->
+    <!-- АДМИНКА -->
     <div id="admin-panel">
         <button class="close-admin" onclick="closeAdmin()">×</button>
         <h2>Trent Admin</h2>
         
         <div class="admin-card">
-            <div style="color: var(--yellow); font-size: 14px; margin-bottom: 10px; font-family: 'Mignon'; font-weight: 700;">ВЛАДЕЛЕЦ</div>
+            <div style="color: var(--yellow); font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">ВЛАДЕЛЕЦ</div>
             <div>Скачиваний: <b>148</b></div>
             <div>Записей: <b>34</b></div>
         </div>
 
         <div class="admin-card">
-            <div style="color: var(--yellow); font-size: 14px; margin-bottom: 10px; font-family: 'Mignon'; font-weight: 700;">АДМИНИСТРАТОР</div>
+            <div style="color: var(--yellow); font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">АДМИНИСТРАТОР</div>
             <div style="border-bottom: 1px solid #444; padding-bottom: 10px; margin-bottom: 10px;">
                 <b>Анна Смирнова</b><br>
                 <span style="font-size: 14px; color: #aaa;">Записалась через приложение</span><br>
@@ -191,7 +321,7 @@
         </div>
 
         <div class="admin-card">
-            <div style="color: var(--yellow); font-size: 14px; margin-bottom: 10px; font-family: 'Mignon'; font-weight: 700;">ВРАЧ</div>
+            <div style="color: var(--yellow); font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">ВРАЧ</div>
             <div>Пациент: <b>Анна Смирнова</b></div>
             
             <button class="admin-btn" style="margin-top: 15px;" onclick="improveHealth()">+ Вылечить (Здоровье 100%)</button>
@@ -201,13 +331,13 @@
         </div>
     </div>
 
-    <!-- 1. ГЛАВНАЯ -->
+    <!-- 1. ГЛАВНАЯ (С КАРТИНКОЙ ЛОГОТИПА) -->
     <div id="screen-home" class="screen active">
         <div class="welcome-container">
-            <div class="welcome-logo" onclick="secretClick()">
-                <div class="logo-text">T<span class="italic">rent</span></div>
-                <div class="logo-desc">Dental Boutique</div>
-            </div>
+            <!-- Секретный клик на картинку -->
+            <img src="logo.png" alt="Trent Logo" class="logo-img" onclick="secretClick()">
+            
+            <div class="logo-desc">Dental Boutique</div>
             
             <div class="promo-banner">
                 <span class="highlight">Дарим 10% скидки</span><br>на профессиональную гигиену
@@ -259,7 +389,7 @@
         <div class="menu-item"><div class="menu-title">Винир</div><div class="menu-price">от 85 000 ₽</div></div>
         <div class="menu-item"><div class="menu-title">Коронка</div><div class="menu-price">75 000 ₽</div></div>
         
-        <p style="text-align: center; font-size: 13px; color: var(--text-light); margin-top: 20px; font-family: 'Mignon';">* Не является публичной офертой</p>
+        <p style="text-align: center; font-size: 13px; color: var(--text-light); margin-top: 20px; font-family: 'PT Sans Narrow';">* Не является публичной офертой</p>
     </div>
 
     <!-- 4. КАБИНЕТ -->
@@ -307,7 +437,7 @@
         <div class="subtitle">Бонусы и друзья</div>
         <div class="card" style="text-align: center; padding: 15px;">
             <div style="font-size: 64px; color: var(--text); font-family: 'Mignon', serif; font-style: italic;">1 500 ₽</div>
-            <div style="color: var(--text-light); font-size: 13px; text-transform: uppercase; margin-bottom: 15px; font-family: 'Mignon'; font-weight: 700;">Доступно</div>
+            <div style="color: var(--text-light); font-size: 13px; text-transform: uppercase; margin-bottom: 15px; font-family: 'PT Sans Narrow'; font-weight: 700;">Доступно</div>
             <button class="btn btn-yellow" onclick="alert('Ваша ссылка скопирована!')">Пригласить друга (+1000 ₽)</button>
         </div>
 
