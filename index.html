@@ -189,6 +189,13 @@
             border-radius: 4px; font-family: 'PT Sans Narrow'; font-weight: 700;
             text-transform: uppercase; cursor: pointer;
         }
+
+        /* --- ПЕРСОНАЛЬНЫЙ УХОД --- */
+        .care-new {
+            display: inline-block; padding: 2px 6px; background: #F8E27D;
+            font-family: 'PT Sans Narrow'; font-size: 10px; font-weight: 700;
+            text-transform: uppercase; border-radius: 2px; margin-left: 5px;
+        }
     </style>
 </head>
 <body>
@@ -249,6 +256,29 @@
 
             <button class="admin-btn" onclick="addVisit()">Добавить визит</button>
             <button class="admin-btn" style="background: #81C784; color: #fff; margin-top: 10px;" onclick="markAsHealed()">✓ Отметить всё как ВЫЛЕЧЕНО (100%)</button>
+        </div>
+
+        <!-- ПЕРСОНАЛЬНЫЙ УХОД -->
+        <div class="admin-card">
+            <div style="color: #F8E27D; font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">ПЕРСОНАЛЬНЫЙ УХОД</div>
+
+            <label style="color:#fff; font-size:12px;">Телефон пациента (как при записи):</label>
+            <input type="tel" id="care-phone" placeholder="+7 999 123-45-67" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+
+            <label style="color:#fff; font-size:12px;">Имя пациента:</label>
+            <input type="text" id="care-name" placeholder="Георгий" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+
+            <label style="color:#fff; font-size:12px;">Заголовок рекомендации:</label>
+            <input type="text" id="care-title" placeholder="Уход после установки коронки" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+
+            <label style="color:#fff; font-size:12px;">Текст рекомендации:</label>
+            <textarea id="care-text" placeholder="Неделю чистите мягкой щёткой, избегайте твёрдой пищи на эту сторону..." style="width:100%; height:70px; margin-bottom:10px; padding:10px; border-radius:4px; border:none; font-family:inherit; font-size:14px;"></textarea>
+
+            <label style="color:#fff; font-size:12px;">Автор (врач):</label>
+            <input type="text" id="care-doctor" placeholder="Доктор Анна" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+
+            <button class="admin-btn" onclick="addCare()">Отправить рекомендацию</button>
+            <div id="care-admin-list" style="margin-top:15px;"></div>
         </div>
     </div>
 
@@ -324,10 +354,13 @@
         </div>
     </div>
 
-    <!-- 6. БОНУСЫ -->
+    <!-- 6. БОНУСЫ / ЗАБОТА -->
     <div id="screen-bonus" class="screen">
         <div style="text-align: center;"><h1>Забота</h1></div>
-        <div style="text-align: center;"><div class="subtitle">Бонусы и друзья</div></div>
+        <div style="text-align: center;"><div class="subtitle">Рекомендации врача</div></div>
+
+        <div id="care-container"></div>
+
         <div class="card" style="text-align: center; padding: 15px;">
             <div style="font-size: 64px; color: var(--text); font-family: 'Mignon', serif; font-style: italic;">1 500 ₽</div>
             <div style="color: var(--text-light); font-size: 13px; text-transform: uppercase; margin-bottom: 15px; font-family: 'PT Sans Narrow'; font-weight: 700;">Доступно</div>
@@ -394,13 +427,19 @@
                 renderHistory();
                 renderTreatmentPlan();
                 animateHealth();
+                startChatPolling();
             }, 3000);
         });
 
+        // ======== ЗАПИСЬ (с привязкой пациента к устройству) ========
         async function saveData() {
             const name = document.getElementById('name').value;
             const phone = document.getElementById('phone').value;
             if(!name || !phone) { alert('Заполните данные'); return; }
+
+            // Привязываем рекомендации и планы к этому номеру
+            localStorage.setItem('trent_identity', JSON.stringify({ name: name, key: normPhone(phone) }));
+
             const messageText = `🦷 Новая запись!\n👤 Имя: ${name}\n📞 Телефон: ${phone}`;
             try {
                 await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: CHAT_ID, text: messageText }) });
@@ -417,6 +456,7 @@
             window.scrollTo(0, 0);
             if(screenId === 'account') { animateHealth(); renderHistory(); }
             if(screenId === 'plan') { renderTreatmentPlan(); }
+            if(screenId === 'bonus') { renderCare(); }
         }
 
         function updateAnxiety() {
@@ -431,7 +471,7 @@
         function secretClick() {
             clickCount++; clearTimeout(clickTimer);
             clickTimer = setTimeout(() => { clickCount = 0; }, 1000);
-            if (clickCount >= 5) { document.getElementById('admin-panel').style.display = 'block'; renderToothInputs(); clickCount = 0; }
+            if (clickCount >= 5) { document.getElementById('admin-panel').style.display = 'block'; renderToothInputs(); renderCareAdmin(); clickCount = 0; }
         }
         function closeAdmin() { document.getElementById('admin-panel').style.display = 'none'; }
 
@@ -693,8 +733,6 @@
             if (opened) {
                 renderChat();
                 startChatPolling();
-            } else {
-                clearInterval(chatPollTimer);
             }
         }
 
@@ -719,11 +757,10 @@
             // Первое сообщение в сессии — с приветствием и контекстом
             let prefix = '';
             if (!localStorage.getItem('trent_chat_greeted')) {
-                const name = document.getElementById('name').value;
-                const phone = document.getElementById('phone').value;
+                const identity = JSON.parse(localStorage.getItem('trent_identity') || 'null');
+                const name = identity ? identity.name : document.getElementById('name').value;
                 prefix = `🆕 Новая сессия чата #${CHAT_SESSION}\n` +
-                         (name ? `👤 ${name}` : '') +
-                         (phone ? ` (${phone})` : '') + '\n\n';
+                         (name ? `👤 ${name}` : '') + '\n\n';
                 localStorage.setItem('trent_chat_greeted', '1');
             }
 
@@ -743,7 +780,130 @@
             }
         }
 
-        // Опрос Telegram: забираем ответы администратора
+        // ======== ПЕРСОНАЛЬНЫЙ УХОД ========
+        let carePlans = JSON.parse(localStorage.getItem('trent_care_plans')) || [];
+
+        function normPhone(p) {
+            return (p || '').replace(/\D/g, '').slice(-10);
+        }
+
+        // Врач добавляет рекомендацию
+        async function addCare() {
+            const phone = document.getElementById('care-phone').value;
+            const name = document.getElementById('care-name').value;
+            const title = document.getElementById('care-title').value;
+            const text = document.getElementById('care-text').value;
+            const doctor = document.getElementById('care-doctor').value;
+
+            if (!normPhone(phone) || !text) { alert('Нужны телефон и текст рекомендации'); return; }
+
+            // Формат для Telegram-группы: #CARE <10 цифр> | Заголовок | Текст | Врач
+            const payload = `#CARE ${normPhone(phone)} | ${title || 'Рекомендации'} | ${text} | ${doctor || 'Trent'}`;
+            try {
+                await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: CHAT_ID, text: payload })
+                });
+            } catch (e) {}
+
+            storeCare({ key: normPhone(phone), title: title || 'Рекомендации', text: text, doctor: doctor || 'Trent', created: new Date().toISOString() });
+
+            document.getElementById('care-phone').value = '';
+            document.getElementById('care-title').value = '';
+            document.getElementById('care-text').value = '';
+            document.getElementById('care-name').value = '';
+            renderCareAdmin();
+        }
+
+        function storeCare(item) {
+            // защита от дублей
+            const exists = carePlans.some(c => c.key === item.key && c.text === item.text);
+            if (exists) return;
+            carePlans.push({ id: Date.now() + Math.random(), ...item, seen: false });
+            try { localStorage.setItem('trent_care_plans', JSON.stringify(carePlans)); } catch (e) {}
+            showCarePush(item);
+        }
+
+        function renderCareAdmin() {
+            const list = document.getElementById('care-admin-list');
+            if (!list) return;
+            list.innerHTML = carePlans.map(c => `
+                <div style="background:#555; padding:8px; margin-bottom:6px; border-radius:4px; font-size:14px;">
+                    <b style="color:#F8E27D;">${c.key}</b> — ${c.title}<br>
+                    <span style="opacity:0.7; font-size:12px;">${c.text}</span>
+                    <button onclick="deleteCare(${c.id})" style="float:right; background:none; border:none; color:#E57373; cursor:pointer; font-size:16px;">×</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteCare(id) {
+            carePlans = carePlans.filter(c => c.id !== id);
+            localStorage.setItem('trent_care_plans', JSON.stringify(carePlans));
+            renderCareAdmin();
+        }
+
+        // Push-уведомление о новой рекомендации
+        function showCarePush(item) {
+            const push = document.getElementById('push');
+            document.querySelector('#push .push-desc').innerText = `${item.doctor}: ${item.title}`;
+            push.classList.add('show');
+            setTimeout(() => push.classList.remove('show'), 5000);
+        }
+
+        // Отображение на вкладке «Забота» — только для своего номера
+        function renderCare() {
+            const box = document.getElementById('care-container');
+            const identity = JSON.parse(localStorage.getItem('trent_identity') || 'null');
+
+            // Если пациент ещё не привязан — просим ввести имя и телефон
+            if (!identity || !identity.key) {
+                box.innerHTML = `
+                    <div class="card">
+                        <p style="font-family:'Mignon'; font-style:italic; text-align:center;">Введите имя и телефон, который вы указывали при записи — врач привязывает рекомендации к номеру.</p>
+                        <div class="form-group"><label>Имя</label><input type="text" id="link-name" placeholder="Ваше имя"></div>
+                        <div class="form-group"><label>Телефон</label><input type="tel" id="link-phone" placeholder="+7 (___) ___-__-__"></div>
+                        <button class="btn" onclick="linkIdentity()">Привязать</button>
+                    </div>`;
+                return;
+            }
+
+            const mine = carePlans
+                .filter(c => c.key === identity.key)
+                .sort((a, b) => new Date(b.created) - new Date(a.created));
+
+            if (mine.length === 0) {
+                box.innerHTML = '<p style="text-align:center; color:var(--text-light); font-style:italic;">Персональных рекомендаций пока нет — врач добавит их после визита.</p>';
+                return;
+            }
+
+            box.innerHTML = `<div class="card">
+                <div style="font-family:'PT Sans Narrow'; font-size:20px; font-weight:700; text-transform:uppercase; margin-bottom:10px;">Для вас, ${identity.name}</div>
+                ${mine.map(c => {
+                    const date = new Date(c.created).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+                    const badge = c.seen ? '' : '<span class="care-new">Новое</span>';
+                    return `<div class="advice-item">
+                                <h4>${c.title} ${badge}</h4>
+                                <p>${c.text}</p>
+                                <div style="font-family:'PT Sans Narrow'; font-size:12px; color:var(--text-light); text-transform:uppercase; margin-top:5px;">${c.doctor} · ${date}</div>
+                            </div>`;
+                }).join('')}
+            </div>`;
+
+            // Помечаем как прочитанные
+            carePlans.forEach(c => { if (c.key === identity.key) c.seen = true; });
+            localStorage.setItem('trent_care_plans', JSON.stringify(carePlans));
+        }
+
+        function linkIdentity() {
+            const name = document.getElementById('link-name').value.trim();
+            const phone = document.getElementById('link-phone').value;
+            if (!name || !normPhone(phone)) { alert('Заполните имя и телефон'); return; }
+            localStorage.setItem('trent_identity', JSON.stringify({ name: name, key: normPhone(phone) }));
+            renderCare();
+        }
+
+        // ======== ОПРОС TELEGRAM (чат поддержки + рекомендации врача) ========
         function startChatPolling() {
             clearInterval(chatPollTimer);
             chatPollTimer = setInterval(async () => {
@@ -758,6 +918,26 @@
                         updateOffset = Math.max(updateOffset, u.update_id + 1);
                         const msg = u.message;
                         if (!msg || !msg.text || String(msg.chat.id) !== CHAT_ID) return;
+
+                        // Персональные рекомендации от врача
+                        if (msg.text.startsWith('#CARE')) {
+                            const m = msg.text.match(/^#CARE\s+(\d{10})\s*\|\s*([^|]+)\|\s*([\s\S]+?)(?:\s*\|\s*([^|\n]+))?$/);
+                            if (m) {
+                                const identity = JSON.parse(localStorage.getItem('trent_identity') || 'null');
+                                // Показываем только на устройстве того пациента, чей телефон совпал
+                                if (identity && identity.key === m[1]) {
+                                    storeCare({
+                                        key: m[1],
+                                        title: m[2].trim(),
+                                        text: m[3].trim(),
+                                        doctor: (m[4] || 'Trent').trim(),
+                                        created: msg.date ? new Date(msg.date * 1000).toISOString() : new Date().toISOString()
+                                    });
+                                    renderCare();
+                                }
+                            }
+                            return; // не попадает в чат поддержки
+                        }
 
                         // Ответ администратора: "#T4K9X2 Текст ответа"
                         const match = msg.text.match(/^#([A-Z0-9]+)\s+([\s\S]+)/);
