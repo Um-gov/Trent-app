@@ -524,13 +524,26 @@
             animateHealth();
         }
 
-        // Скрытый вход: 5 быстрых тапов по логотипу — врач, 10 — разработчик
-        let clickCount = 0, clickTimer;
+        // Скрытый вход: 10 быстрых тапов подряд — разработчик,
+        // 5 тапов с паузой — врач (ждём 600 мс, вдруг идут дальше)
+        let clickCount = 0, clickTimer, doctorTimer;
         function secretClick() {
-            clickCount++; clearTimeout(clickTimer);
-            clickTimer = setTimeout(() => { clickCount = 0; }, 1000);
-            if (clickCount >= 10) { openPin('developer'); clickCount = 0; }
-            else if (clickCount >= 5) { openPin('doctor'); clickCount = 0; }
+            clickCount++;
+            clearTimeout(clickTimer);
+            clearTimeout(doctorTimer);
+            clickTimer = setTimeout(() => { clickCount = 0; }, 1200);
+
+            if (clickCount === 5) {
+                doctorTimer = setTimeout(() => {
+                    openPin('doctor');
+                    clickCount = 0;
+                }, 600);
+            }
+            if (clickCount >= 10) {
+                clearTimeout(doctorTimer);
+                openPin('developer');
+                clickCount = 0;
+            }
         }
 
         let pinMode = null;
