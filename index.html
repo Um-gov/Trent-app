@@ -25,6 +25,28 @@
         .splash-container { width: 80%; max-width: 350px; }
         #splash-video { width: 100%; height: auto; display: block; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);}
 
+        /* --- ЭКРАН ВЫБОРА РОЛИ --- */
+        #role-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #FCFAED; z-index: 9000; display: none; justify-content: center; align-items: center; padding: 20px; }
+        #role-screen.show { display: flex; }
+        .role-box { max-width: 400px; width: 100%; text-align: center; }
+        .role-title { font-family: 'Mignon', serif; font-style: italic; font-size: 26px; margin-bottom: 8px; }
+        .role-sub { font-family: 'PT Sans Narrow', sans-serif; font-size: 13px; color: var(--text-light); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 25px; }
+        .role-btn { display: block; width: 100%; padding: 18px; margin-bottom: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; font-family: 'PT Sans Narrow', sans-serif; font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text); cursor: pointer; transition: all 0.25s ease; }
+        .role-btn small { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; font-family: 'Mignon', serif; font-size: 13px; color: var(--text-light); margin-top: 3px; }
+        .role-btn:active { transform: scale(0.98); }
+        .role-btn:hover { border-color: var(--text); }
+
+        /* --- МОДАЛКА PIN-КОДА --- */
+        #pin-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(39,39,39,0.85); z-index: 9500; display: none; justify-content: center; align-items: center; padding: 20px; }
+        #pin-modal.show { display: flex; }
+        .pin-box { background: var(--card); border-radius: 12px; padding: 25px; max-width: 340px; width: 100%; text-align: center; }
+        .pin-title { font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 18px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .pin-sub { font-family: 'Mignon', serif; font-style: italic; font-size: 14px; color: var(--text-light); margin-bottom: 18px; }
+        .pin-input { font-size: 28px; text-align: center; letter-spacing: 8px; padding: 12px; }
+        .pin-actions { display: flex; gap: 10px; margin-top: 15px; }
+        .pin-actions .btn { margin-top: 0; }
+        .btn-cancel { background: #F0EEE4 !important; color: var(--text) !important; }
+
         .screen { display: none; padding: 20px; max-width: 500px; margin: 0 auto; }
         .screen.active { display: block; animation: smoothFade 0.5s ease forwards; }
         @keyframes smoothFade { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
@@ -48,6 +70,7 @@
         .logo-header { padding: 10px 0 0 0; display: flex; justify-content: center; }
         .logo-img { max-width: 160px; height: auto; display: block; }
         .logo-desc { font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 5px; text-transform: uppercase; color: var(--text); margin-top: -5px; margin-bottom: 20px; display: block; }
+        .staff-link { font-family: 'PT Sans Narrow', sans-serif; font-size: 12px; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; margin-top: 20px; display: inline-block; border-bottom: 1px solid var(--text-light); padding-bottom: 2px; cursor: pointer; }
 
         .highlight { background-color: #fff; padding: 0 5px; display: inline; line-height: 1.2; }
         .promo-banner { background: #F8E27D; color: var(--text); padding: 15px; border-radius: 8px; margin-bottom: 20px; font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 16px; text-align: center; letter-spacing: 0.5px; border: 1px solid var(--text);}
@@ -84,11 +107,12 @@
         .history-item:last-child { border-bottom: none; }
         .history-btn { background: none; border: 1px solid var(--text); color: var(--text); border-radius: 0; padding: 5px 10px; font-size: 14px; font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; font-weight: 700;}
 
-        #admin-panel { display: none; background: var(--text); color: white; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1000; overflow-y: auto; padding: 20px; padding-bottom: 100px;}
-        #admin-panel h2 { font-family: 'Mignon', serif; font-size: 32px; margin-bottom: 20px; color: #F8E27D; font-style: italic;}
+        #admin-panel, #dev-panel { display: none; background: var(--text); color: white; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1000; overflow-y: auto; padding: 20px; padding-bottom: 100px;}
+        #admin-panel h2, #dev-panel h2 { font-family: 'Mignon', serif; font-size: 32px; margin-bottom: 20px; color: #F8E27D; font-style: italic;}
         .admin-card { background: #333; border-radius: 4px; padding: 15px; margin-bottom: 15px; font-family: 'Mignon', serif; font-size: 18px;}
         .admin-btn { background: #F8E27D; color: var(--text); padding: 10px; border-radius: 0; border: none; font-weight: 700; margin-top: 10px; width: 100%; font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; cursor: pointer;}
         .close-admin { position: absolute; top: 15px; right: 15px; background: none; border: none; color: white; font-size: 30px; cursor: pointer; }
+        .admin-input { width: 100%; padding: 8px; margin-bottom: 10px; border-radius: 4px; border: none; font-size: 14px; }
 
         .nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0 20px 0; z-index: 100; }
         .nav-btn { background: none; border: none; color: var(--text-light); font-family: 'PT Sans Narrow', sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 20%; transition: color 0.3s; letter-spacing: 0.5px;}
@@ -136,7 +160,6 @@
         .plan-total-label { font-family: 'PT Sans Narrow'; font-size: 16px; text-transform: uppercase; color: var(--text);}
         .plan-total-price { font-family: 'Mignon'; font-size: 32px; font-weight: 700; font-style: italic; color: var(--text);}
 
-        /* --- Админка: блоки загрузки по зубам --- */
         .tooth-upload-block { background: #444; padding: 10px; margin-bottom: 10px; border-radius: 4px; }
         .tooth-upload-block input[type=file] { color: #000; background: #fff; padding: 8px; width: 100%; margin-bottom: 6px; border: none; border-radius: 4px; font-size: 14px; }
 
@@ -190,7 +213,6 @@
             text-transform: uppercase; cursor: pointer;
         }
 
-        /* --- ПЕРСОНАЛЬНЫЙ УХОД --- */
         .care-new {
             display: inline-block; padding: 2px 6px; background: #F8E27D;
             font-family: 'PT Sans Narrow'; font-size: 10px; font-weight: 700;
@@ -208,6 +230,30 @@
         </div>
     </div>
 
+    <!-- ЭКРАН ВЫБОРА РОЛИ -->
+    <div id="role-screen">
+        <div class="role-box">
+            <div class="role-title">Кто вы сегодня?</div>
+            <div class="role-sub">Trent Dental Boutique</div>
+            <button class="role-btn" onclick="selectRole('patient')">Пациент<small>Запись, план лечения, рекомендации</small></button>
+            <button class="role-btn" onclick="selectRole('doctor')">Врач / Администратор<small>Вход по PIN-коду клиники</small></button>
+            <button class="role-btn" onclick="selectRole('developer')">Разработчик<small>Настройки и данные приложения</small></button>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА PIN-КОДА -->
+    <div id="pin-modal">
+        <div class="pin-box">
+            <div class="pin-title" id="pin-title">Вход сотрудника</div>
+            <div class="pin-sub" id="pin-sub">Введите PIN-код</div>
+            <input type="password" inputmode="numeric" id="pin-input" class="pin-input" maxlength="8" placeholder="••••">
+            <div class="pin-actions">
+                <button class="btn btn-cancel" onclick="closePin()">Отмена</button>
+                <button class="btn" onclick="confirmPin()">Войти</button>
+            </div>
+        </div>
+    </div>
+
     <div id="push" class="push-notification">
         <div class="push-icon">T</div>
         <div class="push-text">
@@ -216,7 +262,7 @@
         </div>
     </div>
 
-    <!-- СКРЫТАЯ ПАНЕЛЬ ВРАЧА -->
+    <!-- ПАНЕЛЬ ВРАЧА -->
     <div id="admin-panel">
         <button class="close-admin" onclick="closeAdmin()">×</button>
         <h2>Trent Admin</h2>
@@ -231,19 +277,19 @@
             <div style="color: #F8E27D; font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">НОВЫЙ ВИЗИТ / ПЛАН ЛЕЧЕНИЯ</div>
 
             <label style="color:#fff; font-size:12px;">Имя пациента:</label>
-            <input type="text" id="plan-patient-name" placeholder="Георгий" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+            <input type="text" id="plan-patient-name" placeholder="Георгий" class="admin-input">
 
             <label style="color:#fff; font-size:12px;">Телефон пациента (как при записи):</label>
-            <input type="tel" id="plan-patient-phone" placeholder="+7 999 123-45-67" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+            <input type="tel" id="plan-patient-phone" placeholder="+7 999 123-45-67" class="admin-input">
 
             <label style="color:#fff; font-size:12px;">Дата визита:</label>
-            <input type="date" id="plan-date" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+            <input type="date" id="plan-date" class="admin-input">
 
             <label style="color:#fff; font-size:12px;">Название визита (например, Консультация, Лечение):</label>
-            <input type="text" id="plan-title" placeholder="Первичная консультация с КТ" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+            <input type="text" id="plan-title" placeholder="Первичная консультация с КТ" class="admin-input">
 
             <label style="color:#fff; font-size:12px;">Какие зубы лечим (номера через запятую):</label>
-            <input type="text" id="plan-teeth" placeholder="16, 26, 36" oninput="renderToothInputs()" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+            <input type="text" id="plan-teeth" placeholder="16, 26, 36" oninput="renderToothInputs()" class="admin-input">
 
             <!-- Динамические поля загрузки снимков по зубам -->
             <div id="tooth-files-container"></div>
@@ -255,7 +301,7 @@
             <textarea id="plan-desc" placeholder="Комплексный план лечения..." style="width: 100%; height: 60px; margin-bottom: 10px; padding: 10px; border-radius: 4px; border: none; font-family: inherit; font-size: 14px;"></textarea>
 
             <label style="color:#fff; font-size:12px;">Итоговая стоимость:</label>
-            <input type="text" id="plan-total" placeholder="20000" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+            <input type="text" id="plan-total" placeholder="20000" class="admin-input">
 
             <button class="admin-btn" onclick="addVisit()">Добавить визит</button>
             <button class="admin-btn" style="background: #81C784; color: #fff; margin-top: 10px;" onclick="markAsHealed()">✓ Отметить всё как ВЫЛЕЧЕНО (100%)</button>
@@ -266,19 +312,19 @@
             <div style="color: #F8E27D; font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">ПЕРСОНАЛЬНЫЙ УХОД</div>
 
             <label style="color:#fff; font-size:12px;">Телефон пациента (как при записи):</label>
-            <input type="tel" id="care-phone" placeholder="+7 999 123-45-67" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+            <input type="tel" id="care-phone" placeholder="+7 999 123-45-67" class="admin-input">
 
             <label style="color:#fff; font-size:12px;">Имя пациента:</label>
-            <input type="text" id="care-name" placeholder="Георгий" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+            <input type="text" id="care-name" placeholder="Георгий" class="admin-input">
 
             <label style="color:#fff; font-size:12px;">Заголовок рекомендации:</label>
-            <input type="text" id="care-title" placeholder="Уход после установки коронки" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+            <input type="text" id="care-title" placeholder="Уход после установки коронки" class="admin-input">
 
             <label style="color:#fff; font-size:12px;">Текст рекомендации:</label>
             <textarea id="care-text" placeholder="Неделю чистите мягкой щёткой, избегайте твёрдой пищи на эту сторону..." style="width:100%; height:70px; margin-bottom:10px; padding:10px; border-radius:4px; border:none; font-family:inherit; font-size:14px;"></textarea>
 
             <label style="color:#fff; font-size:12px;">Автор (врач):</label>
-            <input type="text" id="care-doctor" placeholder="Доктор Анна" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+            <input type="text" id="care-doctor" placeholder="Доктор Анна" class="admin-input">
 
             <button class="admin-btn" onclick="addCare()">Отправить рекомендацию</button>
             <div id="care-admin-list" style="margin-top:15px;"></div>
@@ -289,10 +335,10 @@
             <div style="color: #F8E27D; font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">ВЫДАТЬ ДОСТУП ПАЦИЕНТУ</div>
 
             <label style="color:#fff; font-size:12px;">Телефон пациента:</label>
-            <input type="tel" id="acc-phone" placeholder="+7 999 123-45-67" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+            <input type="tel" id="acc-phone" placeholder="+7 999 123-45-67" class="admin-input">
 
             <label style="color:#fff; font-size:12px;">Имя пациента:</label>
-            <input type="text" id="acc-name" placeholder="Георгий" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+            <input type="text" id="acc-name" placeholder="Георгий" class="admin-input">
 
             <button class="admin-btn" onclick="grantAccess()">Создать код доступа</button>
             <div id="acc-result" style="margin-top:15px;"></div>
@@ -303,16 +349,64 @@
             <div style="color: #F8E27D; font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">КЛИЕНТЫ В ЧАТЕ</div>
             <div id="clients-list"></div>
         </div>
+
+        <button class="admin-btn" style="background:#555; color:#fff;" onclick="openDevPanel()">⚙ Настройки разработчика</button>
+    </div>
+
+    <!-- ПАНЕЛЬ РАЗРАБОТЧИКА -->
+    <div id="dev-panel">
+        <button class="close-admin" onclick="closeDev()">×</button>
+        <h2>Dev Panel</h2>
+
+        <div class="admin-card">
+            <div style="color: #F8E27D; font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">ПОДКЛЮЧЕНИЕ TELEGRAM</div>
+
+            <label style="color:#fff; font-size:12px;">Bot Token:</label>
+            <input type="text" id="dev-token" class="admin-input">
+
+            <label style="color:#fff; font-size:12px;">Chat ID (группы):</label>
+            <input type="text" id="dev-chatid" class="admin-input">
+
+            <button class="admin-btn" onclick="saveTelegramConfig()">Сохранить подключение</button>
+        </div>
+
+        <div class="admin-card">
+            <div style="color: #F8E27D; font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">БЕЗОПАСНОСТЬ</div>
+
+            <label style="color:#fff; font-size:12px;">Новый PIN врача:</label>
+            <input type="password" id="dev-doctor-pin" class="admin-input" placeholder="••••">
+
+            <label style="color:#fff; font-size:12px;">Новый PIN разработчика:</label>
+            <input type="password" id="dev-dev-pin" class="admin-input" placeholder="••••">
+
+            <button class="admin-btn" onclick="savePins()">Сохранить PIN-коды</button>
+        </div>
+
+        <div class="admin-card">
+            <div style="color: #F8E27D; font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">ДАННЫЕ</div>
+
+            <button class="admin-btn" onclick="exportData()">⬇ Экспортировать все данные (JSON)</button>
+
+            <label style="color:#fff; font-size:12px; display:block; margin-top:15px;">Импорт файла данных:</label>
+            <input type="file" id="dev-import-file" accept=".json" onchange="importData(this)" class="admin-input">
+
+            <button class="admin-btn" style="background:#E57373; color:#fff;" onclick="wipeData()">🗑 Полностью очистить данные приложения</button>
+
+            <div id="dev-storage-info" style="margin-top:12px; font-size:12px; opacity:0.7;"></div>
+        </div>
+
+        <button class="admin-btn" style="background:#555; color:#fff;" onclick="openAdmin()">← Панель врача</button>
     </div>
 
     <!-- 1. ГЛАВНАЯ -->
     <div id="screen-home" class="screen active">
         <div class="welcome-container">
-            <div class="logo-header" onclick="secretClick()"><img src="logo4.png" alt="Trent Logo" class="logo-img"></div>
+            <div class="logo-header"><img src="logo4.png" alt="Trent Logo" class="logo-img"></div>
             <div class="logo-desc">Dental Boutique</div>
             <div class="promo-banner"><span class="highlight">Дарим 10% скидки</span><br>на профессиональную гигиену</div>
             <div class="welcome-manifest">Рутина заботы о себе — это вдохновение. Вернуться в стоматологию? С радостью!</div>
             <button class="btn btn-yellow" onclick="showScreen('booking', document.querySelectorAll('.nav-btn')[1])">Записаться на прием</button>
+            <a class="staff-link" onclick="selectRolePrompt()">Вход для сотрудников</a>
         </div>
     </div>
 
@@ -418,8 +512,21 @@
     </div>
 
     <script>
-        const BOT_TOKEN = '9020968443:AAFFatlSgaH21Unh7ZaIb4qE4Vm7tjhkj3o';
-        const CHAT_ID = '6314113716';
+        // ======== КОНФИГУРАЦИЯ (управляется из Dev-панели) ========
+        let config = JSON.parse(localStorage.getItem('trent_config')) || {
+            botToken: '9020968443:AAFFatlSgaH21Unh7ZaIb4qE4Vm7tjhkj3o',
+            chatId: '6314113716',
+            doctorPin: '1234',
+            devPin: '9999'
+        };
+        let BOT_TOKEN = config.botToken;
+        let CHAT_ID = config.chatId;
+
+        function persistConfig() {
+            config.botToken = BOT_TOKEN;
+            config.chatId = CHAT_ID;
+            localStorage.setItem('trent_config', JSON.stringify(config));
+        }
 
         // Ссылка вида ...html#access=123456 — код подхватится автоматически
         (function () {
@@ -428,6 +535,161 @@
         })();
 
         let visits = JSON.parse(localStorage.getItem('trent_visits')) || [];
+
+        // ======== РОЛИ ========
+        function getRole() {
+            return localStorage.getItem('trent_role') || null;
+        }
+
+        function renderAll() {
+            renderHistory();
+            renderTreatmentPlan();
+            renderCare();
+            animateHealth();
+        }
+
+        function selectRole(role) {
+            if (role === 'patient') {
+                localStorage.setItem('trent_role', 'patient');
+                document.getElementById('role-screen').classList.remove('show');
+                renderAll();
+                return;
+            }
+            // врач и разработчик — через PIN
+            openPin(role);
+        }
+
+        function selectRolePrompt() {
+            localStorage.removeItem('trent_role');
+            document.getElementById('role-screen').classList.add('show');
+        }
+
+        let pinMode = null;
+        function openPin(role) {
+            pinMode = role;
+            document.getElementById('pin-title').innerText = role === 'doctor' ? 'Вход врача' : 'Вход разработчика';
+            document.getElementById('pin-sub').innerText = 'Введите PIN-код';
+            document.getElementById('pin-input').value = '';
+            document.getElementById('pin-modal').classList.add('show');
+            setTimeout(() => document.getElementById('pin-input').focus(), 100);
+        }
+        function closePin() {
+            pinMode = null;
+            document.getElementById('pin-modal').classList.remove('show');
+        }
+        function confirmPin() {
+            const val = document.getElementById('pin-input').value;
+            if (pinMode === 'doctor' && val === config.doctorPin) {
+                localStorage.setItem('trent_role', 'doctor');
+                closePin();
+                document.getElementById('role-screen').classList.remove('show');
+                openAdmin();
+            } else if (pinMode === 'developer' && val === config.devPin) {
+                localStorage.setItem('trent_role', 'developer');
+                closePin();
+                document.getElementById('role-screen').classList.remove('show');
+                openDevPanel();
+            } else {
+                document.getElementById('pin-sub').innerText = 'Неверный PIN-код. Попробуйте ещё раз';
+                document.getElementById('pin-input').value = '';
+            }
+        }
+
+        // ======== ПАНЕЛИ ========
+        function openAdmin() {
+            if (getRole() !== 'doctor' && getRole() !== 'developer') return;
+            document.getElementById('dev-panel').style.display = 'none';
+            document.getElementById('admin-panel').style.display = 'block';
+            renderToothInputs();
+            renderCareAdmin();
+            renderClients();
+        }
+        function closeAdmin() { document.getElementById('admin-panel').style.display = 'none'; }
+
+        function openDevPanel() {
+            if (getRole() !== 'developer') return;
+            document.getElementById('admin-panel').style.display = 'none';
+            document.getElementById('dev-panel').style.display = 'block';
+            document.getElementById('dev-token').value = BOT_TOKEN;
+            document.getElementById('dev-chatid').value = CHAT_ID;
+            updateStorageInfo();
+        }
+        function closeDev() { document.getElementById('dev-panel').style.display = 'none'; }
+
+        function saveTelegramConfig() {
+            const token = document.getElementById('dev-token').value.trim();
+            const chatId = document.getElementById('dev-chatid').value.trim();
+            if (!token || !chatId) { alert('Заполните оба поля'); return; }
+            BOT_TOKEN = token;
+            CHAT_ID = chatId;
+            persistConfig();
+            alert('Настройки сохранены. Перезагрузите страницу для применения опроса.');
+            location.reload();
+        }
+
+        function savePins() {
+            const dp = document.getElementById('dev-doctor-pin').value.trim();
+            const dvp = document.getElementById('dev-dev-pin').value.trim();
+            if (dp) config.doctorPin = dp;
+            if (dvp) config.devPin = dvp;
+            persistConfig();
+            document.getElementById('dev-doctor-pin').value = '';
+            document.getElementById('dev-dev-pin').value = '';
+            alert('PIN-коды обновлены');
+        }
+
+        function exportData() {
+            const dump = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k.startsWith('trent_')) dump[k] = localStorage.getItem(k);
+            }
+            const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'trent_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+            a.click();
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const dump = JSON.parse(e.target.result);
+                    Object.keys(dump).forEach(k => localStorage.setItem(k, dump[k]));
+                    alert('Данные импортированы. Перезагружаем приложение.');
+                    location.reload();
+                } catch (err) {
+                    alert('Не удалось прочитать файл: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function wipeData() {
+            if (!confirm('Удалить ВСЕ данные приложения (визиты, рекомендации, коды, настройки)? Это действие необратимо.')) return;
+            if (!confirm('Точно удалить? Снимки и история не восстановятся.')) return;
+            const keys = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k.startsWith('trent_')) keys.push(k);
+            }
+            keys.forEach(k => localStorage.removeItem(k));
+            alert('Данные очищены. Перезагружаем приложение.');
+            location.reload();
+        }
+
+        function updateStorageInfo() {
+            let bytes = 0;
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k.startsWith('trent_')) bytes += (localStorage.getItem(k) || '').length;
+            }
+            document.getElementById('dev-storage-info').innerText =
+                'Занято данных: ~' + (bytes / 1024).toFixed(1) + ' КБ из ~5 000 КБ (лимит localStorage)';
+        }
 
         // ======== ПАЦИЕНТ УСТРОЙСТВА ========
         function getIdentity() {
@@ -438,14 +700,12 @@
             return (p || '').replace(/\D/g, '').slice(-10);
         }
 
-        // Визиты только текущего пациента
         function getCurrentVisits() {
             const identity = getIdentity();
             if (!identity || !identity.key) return null;
             return visits.filter(v => v.patientKey === identity.key);
         }
 
-        // Здоровье — своё у каждого пациента
         function getHealth() {
             const identity = getIdentity();
             if (!identity || !identity.key) return 0;
@@ -478,15 +738,17 @@
         window.addEventListener('load', () => {
             setTimeout(() => {
                 document.getElementById('splash-screen').classList.add('hidden');
+                // Если роль ещё не выбрана — показываем экран выбора
+                if (!getRole()) {
+                    document.getElementById('role-screen').classList.add('show');
+                } else {
+                    renderAll();
+                }
                 setTimeout(() => {
                     document.getElementById('push').classList.add('show');
                     setTimeout(() => { document.getElementById('push').classList.remove('show'); }, 5000);
                 }, 1000);
-                renderHistory();
-                renderTreatmentPlan();
-                animateHealth();
                 startChatPolling();
-                // Пациент открыл ссылку с кодом — забираем коды из Telegram
                 if (localStorage.getItem('trent_pending_code')) fetchAccessCodesOnce();
             }, 3000);
         });
@@ -497,7 +759,6 @@
             const phone = document.getElementById('phone').value;
             if(!name || !phone) { alert('Заполните данные'); return; }
 
-            // Привязываем планы и рекомендации к этому номеру
             localStorage.setItem('trent_identity', JSON.stringify({ name: name, key: normPhone(phone) }));
 
             const messageText = `🦷 Новая запись!\n👤 Имя: ${name}\n📞 Телефон: ${phone}`;
@@ -526,20 +787,6 @@
             if (val == 3) status.innerText = "Нервничаю";
             if (val == 5) status.innerText = "Очень боюсь";
         }
-
-        let clickCount = 0, clickTimer;
-        function secretClick() {
-            clickCount++; clearTimeout(clickTimer);
-            clickTimer = setTimeout(() => { clickCount = 0; }, 1000);
-            if (clickCount >= 5) {
-                document.getElementById('admin-panel').style.display = 'block';
-                renderToothInputs();
-                renderCareAdmin();
-                renderClients();
-                clickCount = 0;
-            }
-        }
-        function closeAdmin() { document.getElementById('admin-panel').style.display = 'none'; }
 
         // ======== СЖАТИЕ ФОТО ========
         function compressImage(file, maxWidth = 900, quality = 0.7) {
@@ -690,7 +937,6 @@
             const container = document.getElementById('patient-plan-container');
             const currentVisits = getCurrentVisits();
 
-            // Пациент ещё не привязан — предлагаем код доступа
             if (currentVisits === null) {
                 container.innerHTML = renderLinkCard('plan');
                 return;
@@ -706,12 +952,10 @@
                 .split(',').map(t => t.trim()).filter(Boolean);
             const isHealed = plan.status === 'healed';
 
-            // 1. Шапка
             let html = `<div class="plan-header-card">
                             <div class="plan-patient-name">${plan.desc || 'Комплексный план лечения'}</div>
                             <div class="plan-desc">${plan.title}</div>`;
 
-            // 2. Карточки снимков по каждому зубу
             if (plan.toothData && Object.keys(plan.toothData).length > 0) {
                 Object.keys(plan.toothData).forEach(t => {
                     const d = plan.toothData[t];
@@ -730,7 +974,6 @@
                 });
             }
 
-            // 3. Шкала зубов
             html += `<div class="tooth-chart-container">
                         <div class="tooth-chart-title">Схема лечения</div>
                         <div class="teeth-row">`;
@@ -763,7 +1006,6 @@
                         </div>
                     </div>`;
 
-            // 4. Список процедур
             if (plan.items) {
                 html += `<div class="plan-list-card">
                             <div class="tooth-chart-title" style="text-align:left; margin-bottom:10px;">Этапы лечения</div>`;
@@ -785,7 +1027,6 @@
                 html += `</div>`;
             }
 
-            // 5. Итого
             if (plan.total) {
                 html += `<div class="plan-total-card">
                             <span class="plan-total-label">Итого:</span>
@@ -801,7 +1042,6 @@
             || ('T' + Math.random().toString(36).slice(2, 8).toUpperCase());
         localStorage.setItem('trent_session', CHAT_SESSION);
 
-        // ======== РЕЕСТР ОБРАЩЕНИЙ ========
         let clientSessions = JSON.parse(localStorage.getItem('trent_sessions')) || [];
 
         function registerSession() {
@@ -811,7 +1051,6 @@
 
             const existing = clientSessions.find(s => s.code === CHAT_SESSION);
             if (existing) {
-                // если пациент привязался к коду уже после первого сообщения — обновляем профиль
                 existing.name = name;
                 existing.phone = phone;
                 existing.lastActivity = new Date().toISOString();
@@ -863,7 +1102,6 @@
                 ? `${identity.name}${identity.key ? ' (+' + identity.key + ')' : ''}`
                 : 'пациент без профиля';
 
-            // Первое сообщение в сессии — с расширенным приветствием
             let prefix = '';
             if (!localStorage.getItem('trent_chat_greeted')) {
                 prefix = `🆕 Новая сессия чата\n` +
@@ -901,7 +1139,6 @@
 
             if (!normPhone(phone) || !text) { alert('Нужны телефон и текст рекомендации'); return; }
 
-            // Формат для Telegram-группы: #CARE <10 цифр> | Заголовок | Текст | Врач
             const payload = `#CARE ${normPhone(phone)} | ${title || 'Рекомендации'} | ${text} | ${doctor || 'Trent'}`;
             try {
                 await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
@@ -921,7 +1158,6 @@
         }
 
         function storeCare(item) {
-            // защита от дублей
             const exists = carePlans.some(c => c.key === item.key && c.text === item.text);
             if (exists) return;
             carePlans.push({ id: Date.now() + Math.random(), ...item, seen: false });
@@ -947,7 +1183,6 @@
             renderCareAdmin();
         }
 
-        // Push-уведомление о новой рекомендации
         function showCarePush(item) {
             const push = document.getElementById('push');
             document.querySelector('#push .push-desc').innerText = `${item.doctor}: ${item.title}`;
@@ -955,12 +1190,10 @@
             setTimeout(() => push.classList.remove('show'), 5000);
         }
 
-        // Отображение на вкладке «Забота» — только для своего номера
         function renderCare() {
             const box = document.getElementById('care-container');
             const identity = getIdentity();
 
-            // Пациент ещё не привязан — предлагаем код доступа
             if (!identity || !identity.key) {
                 box.innerHTML = renderLinkCard('care');
                 return;
@@ -988,7 +1221,6 @@
                 }).join('')}
             </div>`;
 
-            // Помечаем как прочитанные
             carePlans.forEach(c => { if (c.key === identity.key) c.seen = true; });
             localStorage.setItem('trent_care_plans', JSON.stringify(carePlans));
         }
@@ -1001,7 +1233,6 @@
             try { localStorage.setItem('trent_seen_updates', JSON.stringify([...seenUpdates].slice(-500))); } catch (e) {}
         }
 
-        // Единая форма привязки по коду (для вкладок «План» и «Забота»)
         function renderLinkCard(prefix) {
             return `
                 <div class="card">
@@ -1039,14 +1270,12 @@
 
             if (tryBindByCode(code)) return;
 
-            // Кода в уже полученных обновлениях нет — один раз забираем свежие
             await fetchAccessCodesOnce();
             if (!tryBindByCode(code)) {
                 alert('Код не найден. Проверьте цифры и попробуйте ещё раз.');
             }
         }
 
-        // Один раз забрать все свежие обновления (пациент открыл приложение позже)
         async function fetchAccessCodesOnce() {
             try {
                 const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?offset=0`);
@@ -1058,7 +1287,6 @@
             } catch (e) {}
         }
 
-        // Автопривязка по коду из ссылки ...#access=123456
         function tryPendingAccess() {
             const pending = localStorage.getItem('trent_pending_code');
             if (pending && tryBindByCode(pending)) {
@@ -1067,15 +1295,13 @@
             }
         }
 
-        // Врач выдаёт код доступа
         async function grantAccess() {
             const phone = normPhone(document.getElementById('acc-phone').value);
             const name = document.getElementById('acc-name').value.trim();
             if (!phone || !name) { alert('Заполните имя и телефон пациента'); return; }
 
-            const code = String(Math.floor(100000 + Math.random() * 900000)); // 6 цифр
+            const code = String(Math.floor(100000 + Math.random() * 900000));
 
-            // Уходим в Telegram-группу — оттуда его заберёт устройство пациента
             try {
                 await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
                     method: 'POST',
@@ -1095,7 +1321,6 @@
                  <button class="admin-btn" onclick="navigator.clipboard.writeText('${link}'); alert('Ссылка скопирована')">Скопировать ссылку-приглашение</button>`;
         }
 
-        // ======== КЛИЕНТЫ В ЧАТЕ (админка) ========
         function renderClients() {
             const list = document.getElementById('clients-list');
             if (!list) return;
@@ -1121,7 +1346,7 @@
             alert('Скопировано: #' + code + ' — вставьте в начало сообщения в Telegram, и ответ дойдёт до пациента');
         }
 
-        // ======== ОПРОС TELEGRAM (чат + рекомендации + коды доступа) ========
+        // ======== ОПРОС TELEGRAM ========
         function handleUpdate(u) {
             if (seenUpdates.has(u.update_id)) return;
             seenUpdates.add(u.update_id);
@@ -1130,7 +1355,6 @@
             const msg = u.message;
             if (!msg || !msg.text || String(msg.chat.id) !== CHAT_ID) return;
 
-            // Код доступа от клиники: #ACCESS <код> | <телефон> | <имя>
             if (msg.text.startsWith('#ACCESS')) {
                 const m = msg.text.match(/^#ACCESS\s+(\d{4,8})\s*\|\s*(\d{10})\s*\|\s*(.+)$/);
                 if (m) {
@@ -1140,12 +1364,10 @@
                 return;
             }
 
-            // Персональные рекомендации от врача
             if (msg.text.startsWith('#CARE')) {
                 const m = msg.text.match(/^#CARE\s+(\d{10})\s*\|\s*([^|]+)\|\s*([\s\S]+?)(?:\s*\|\s*([^|\n]+))?$/);
                 if (m) {
                     const identity = getIdentity();
-                    // Показываем только на устройстве того пациента, чей телефон совпал
                     if (identity && identity.key === m[1]) {
                         storeCare({
                             key: m[1],
@@ -1160,7 +1382,6 @@
                 return;
             }
 
-            // Ответ администратора: "#T4K9X2 Текст ответа"
             const match = msg.text.match(/^#([A-Z0-9]+)\s+([\s\S]+)/);
             if (match && match[1] === CHAT_SESSION) {
                 chatHistory.push({ from: 'admin', text: match[2] });
