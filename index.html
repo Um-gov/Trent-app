@@ -116,7 +116,7 @@
 
         .tooth-chart-container { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 15px; text-align: center; border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
         .tooth-chart-title { font-family: 'PT Sans Narrow'; font-size: 16px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px; color: var(--text); }
-        .teeth-row { display: flex; justify-content: center; gap: 3px; margin-bottom: 15px; }
+        .teeth-row { display: flex; justify-content: center; gap: 3px; margin-bottom: 15px; flex-wrap: wrap; }
         .tooth { width: 14px; height: 20px; background: #E0E0E0; border-radius: 3px; position: relative; }
         .tooth::after { content: attr(data-num); position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); font-size: 8px; color: var(--text-light); font-family: sans-serif;}
         .tooth.sick { background: var(--red); }
@@ -232,6 +232,9 @@
 
             <label style="color:#fff; font-size:12px;">Имя пациента:</label>
             <input type="text" id="plan-patient-name" placeholder="Георгий" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+
+            <label style="color:#fff; font-size:12px;">Телефон пациента (как при записи):</label>
+            <input type="tel" id="plan-patient-phone" placeholder="+7 999 123-45-67" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
 
             <label style="color:#fff; font-size:12px;">Дата визита:</label>
             <input type="date" id="plan-date" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
@@ -398,10 +401,39 @@
         const BOT_TOKEN = '9020968443:AAFFatlSgaH21Unh7ZaIb4qE4Vm7tjhkj3o';
         const CHAT_ID = '6314113716';
 
-        let currentHealth = parseInt(localStorage.getItem('trent_health')) || 25;
         let visits = JSON.parse(localStorage.getItem('trent_visits')) || [];
 
+        // ======== ПАЦИЕНТ УСТРОЙСТВА ========
+        function getIdentity() {
+            return JSON.parse(localStorage.getItem('trent_identity') || 'null');
+        }
+
+        function normPhone(p) {
+            return (p || '').replace(/\D/g, '').slice(-10);
+        }
+
+        // Визиты только текущего пациента
+        function getCurrentVisits() {
+            const identity = getIdentity();
+            if (!identity || !identity.key) return null;
+            return visits.filter(v => v.patientKey === identity.key);
+        }
+
+        // Здоровье — своё у каждого пациента
+        function getHealth() {
+            const identity = getIdentity();
+            if (!identity || !identity.key) return 0;
+            const saved = localStorage.getItem('trent_health_' + identity.key);
+            return saved === null ? 25 : parseInt(saved);
+        }
+        function setHealth(value) {
+            const identity = getIdentity();
+            if (!identity || !identity.key) return;
+            localStorage.setItem('trent_health_' + identity.key, value);
+        }
+
         function animateHealth() {
+            const currentHealth = getHealth();
             const circle = document.getElementById('health-circle');
             const valueText = document.getElementById('health-value');
             let startHealth = 0;
@@ -411,7 +443,7 @@
                 if (startHealth >= currentHealth) {
                     clearInterval(interval);
                     if (currentHealth === 100) { document.getElementById('health-desc').innerText = "Идеальное состояние."; document.getElementById('health-status').innerText = "Отлично"; document.getElementById('health-status').style.background = "#D4AF37"; document.getElementById('health-status').style.color = "#fff"; }
-                    else if (currentHealth > 50) { document.getElementById('health-desc').innerText = "Хорошее состояние."; document.getElementById('health-status').innerText = "Хорошо"; }
+                    else if (currentHealth > 50) { document.getElementById('health-desc').innerText = "Хорошее состояние."; document.getElementById('health-status').innerText = "Хорошо"; document.getElementById('health-status').style.background = "#E8F5E9"; document.getElementById('health-status').style.color = "#2E7D32"; }
                     else { document.getElementById('health-desc').innerText = "Требуется лечение."; document.getElementById('health-status').innerText = "Уход"; document.getElementById('health-status').style.background = "#FFEBEE"; document.getElementById('health-status').style.color = "#C62828"; }
                 } else { startHealth++; valueText.innerText = startHealth + "%"; }
             }, 20);
@@ -431,13 +463,13 @@
             }, 3000);
         });
 
-        // ======== ЗАПИСЬ (с привязкой пациента к устройству) ========
+        // ======== ЗАПИСЬ (привязка пациента к устройству) ========
         async function saveData() {
             const name = document.getElementById('name').value;
             const phone = document.getElementById('phone').value;
             if(!name || !phone) { alert('Заполните данные'); return; }
 
-            // Привязываем рекомендации и планы к этому номеру
+            // Привязываем планы и рекомендации к этому номеру
             localStorage.setItem('trent_identity', JSON.stringify({ name: name, key: normPhone(phone) }));
 
             const messageText = `🦷 Новая запись!\n👤 Имя: ${name}\n📞 Телефон: ${phone}`;
@@ -524,6 +556,9 @@
         // ======== ДОБАВЛЕНИЕ НОВОГО ВИЗИТА ========
         async function addVisit() {
             const patientName = document.getElementById('plan-patient-name').value;
+            const patientPhone = document.getElementById('plan-patient-phone').value;
+            if (!normPhone(patientPhone)) { alert('Укажите телефон пациента (как при записи)'); return; }
+
             const date = document.getElementById('plan-date').value;
             const title = document.getElementById('plan-title').value;
             const teeth = document.getElementById('plan-teeth').value;
@@ -547,6 +582,7 @@
             const newVisit = {
                 id: Date.now(),
                 patientName: patientName,
+                patientKey: normPhone(patientPhone),
                 date: date || new Date().toISOString().split('T')[0],
                 title: title || 'Осмотр',
                 teeth: teeth,
@@ -573,13 +609,13 @@
 
         // ======== ОТМЕТКА "ВЫЛЕЧЕНО" ========
         function markAsHealed() {
-            currentHealth = 100;
-            localStorage.setItem('trent_health', 100);
+            setHealth(100);
 
-            visits.forEach(v => v.status = 'healed');
-            try {
-                localStorage.setItem('trent_visits', JSON.stringify(visits));
-            } catch (e) {}
+            const currentVisits = getCurrentVisits();
+            if (currentVisits) {
+                currentVisits.forEach(v => v.status = 'healed');
+                try { localStorage.setItem('trent_visits', JSON.stringify(visits)); } catch (e) {}
+            }
 
             alert('Все отмечено как ВЫЛЕЧЕНО! Здоровье 100%.');
             animateHealth();
@@ -592,13 +628,14 @@
         function renderHistory() {
             const list = document.getElementById('history-list');
             list.innerHTML = '';
+            const currentVisits = getCurrentVisits();
 
-            if (visits.length === 0) {
+            if (currentVisits === null || currentVisits.length === 0) {
                 list.innerHTML = '<p style="text-align:center; color: var(--text-light); font-style: italic;">История пуста</p>';
                 return;
             }
 
-            const sortedVisits = [...visits].sort((a, b) => new Date(b.date) - new Date(a.date));
+            const sortedVisits = [...currentVisits].sort((a, b) => new Date(b.date) - new Date(a.date));
 
             sortedVisits.forEach(v => {
                 const dateStr = new Date(v.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
@@ -617,13 +654,26 @@
         // ======== ОТОБРАЖЕНИЕ ПЛАНА У ПАЦИЕНТА ========
         function renderTreatmentPlan() {
             const container = document.getElementById('patient-plan-container');
+            const currentVisits = getCurrentVisits();
 
-            if (visits.length === 0) {
+            // Пациент ещё не привязан к устройству
+            if (currentVisits === null) {
+                container.innerHTML = `
+                    <div class="card">
+                        <p style="font-family:'Mignon'; font-style:italic; text-align:center;">Введите имя и телефон, который вы указывали при записи, — план лечения привязан к номеру.</p>
+                        <div class="form-group"><label>Имя</label><input type="text" id="link-name" placeholder="Ваше имя"></div>
+                        <div class="form-group"><label>Телефон</label><input type="tel" id="link-phone" placeholder="+7 (___) ___-__-__"></div>
+                        <button class="btn" onclick="linkIdentity()">Привязать</button>
+                    </div>`;
+                return;
+            }
+
+            if (currentVisits.length === 0) {
                 container.innerHTML = '<p style="text-align: center; color: var(--text-light); font-style: italic;">План лечения пока не назначен.</p>';
                 return;
             }
 
-            const plan = visits[visits.length - 1];
+            const plan = currentVisits[currentVisits.length - 1];
             const plannedTeeth = (plan.teeth || '')
                 .split(',').map(t => t.trim()).filter(Boolean);
             const isHealed = plan.status === 'healed';
@@ -757,10 +807,9 @@
             // Первое сообщение в сессии — с приветствием и контекстом
             let prefix = '';
             if (!localStorage.getItem('trent_chat_greeted')) {
-                const identity = JSON.parse(localStorage.getItem('trent_identity') || 'null');
-                const name = identity ? identity.name : document.getElementById('name').value;
+                const identity = getIdentity();
                 prefix = `🆕 Новая сессия чата #${CHAT_SESSION}\n` +
-                         (name ? `👤 ${name}` : '') + '\n\n';
+                         (identity && identity.name ? `👤 ${identity.name}` : '') + '\n\n';
                 localStorage.setItem('trent_chat_greeted', '1');
             }
 
@@ -783,14 +832,8 @@
         // ======== ПЕРСОНАЛЬНЫЙ УХОД ========
         let carePlans = JSON.parse(localStorage.getItem('trent_care_plans')) || [];
 
-        function normPhone(p) {
-            return (p || '').replace(/\D/g, '').slice(-10);
-        }
-
-        // Врач добавляет рекомендацию
         async function addCare() {
             const phone = document.getElementById('care-phone').value;
-            const name = document.getElementById('care-name').value;
             const title = document.getElementById('care-title').value;
             const text = document.getElementById('care-text').value;
             const doctor = document.getElementById('care-doctor').value;
@@ -854,7 +897,7 @@
         // Отображение на вкладке «Забота» — только для своего номера
         function renderCare() {
             const box = document.getElementById('care-container');
-            const identity = JSON.parse(localStorage.getItem('trent_identity') || 'null');
+            const identity = getIdentity();
 
             // Если пациент ещё не привязан — просим ввести имя и телефон
             if (!identity || !identity.key) {
@@ -901,6 +944,9 @@
             if (!name || !normPhone(phone)) { alert('Заполните имя и телефон'); return; }
             localStorage.setItem('trent_identity', JSON.stringify({ name: name, key: normPhone(phone) }));
             renderCare();
+            renderTreatmentPlan();
+            renderHistory();
+            animateHealth();
         }
 
         // ======== ОПРОС TELEGRAM (чат поддержки + рекомендации врача) ========
@@ -923,7 +969,7 @@
                         if (msg.text.startsWith('#CARE')) {
                             const m = msg.text.match(/^#CARE\s+(\d{10})\s*\|\s*([^|]+)\|\s*([\s\S]+?)(?:\s*\|\s*([^|\n]+))?$/);
                             if (m) {
-                                const identity = JSON.parse(localStorage.getItem('trent_identity') || 'null');
+                                const identity = getIdentity();
                                 // Показываем только на устройстве того пациента, чей телефон совпал
                                 if (identity && identity.key === m[1]) {
                                     storeCare({
