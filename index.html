@@ -25,17 +25,6 @@
         .splash-container { width: 80%; max-width: 350px; }
         #splash-video { width: 100%; height: auto; display: block; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);}
 
-        /* --- ЭКРАН ВЫБОРА РОЛИ --- */
-        #role-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #FCFAED; z-index: 9000; display: none; justify-content: center; align-items: center; padding: 20px; }
-        #role-screen.show { display: flex; }
-        .role-box { max-width: 400px; width: 100%; text-align: center; }
-        .role-title { font-family: 'Mignon', serif; font-style: italic; font-size: 26px; margin-bottom: 8px; }
-        .role-sub { font-family: 'PT Sans Narrow', sans-serif; font-size: 13px; color: var(--text-light); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 25px; }
-        .role-btn { display: block; width: 100%; padding: 18px; margin-bottom: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; font-family: 'PT Sans Narrow', sans-serif; font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text); cursor: pointer; transition: all 0.25s ease; }
-        .role-btn small { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; font-family: 'Mignon', serif; font-size: 13px; color: var(--text-light); margin-top: 3px; }
-        .role-btn:active { transform: scale(0.98); }
-        .role-btn:hover { border-color: var(--text); }
-
         /* --- МОДАЛКА PIN-КОДА --- */
         #pin-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(39,39,39,0.85); z-index: 9500; display: none; justify-content: center; align-items: center; padding: 20px; }
         #pin-modal.show { display: flex; }
@@ -70,7 +59,6 @@
         .logo-header { padding: 10px 0 0 0; display: flex; justify-content: center; }
         .logo-img { max-width: 160px; height: auto; display: block; }
         .logo-desc { font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 5px; text-transform: uppercase; color: var(--text); margin-top: -5px; margin-bottom: 20px; display: block; }
-        .staff-link { font-family: 'PT Sans Narrow', sans-serif; font-size: 12px; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; margin-top: 20px; display: inline-block; border-bottom: 1px solid var(--text-light); padding-bottom: 2px; cursor: pointer; }
 
         .highlight { background-color: #fff; padding: 0 5px; display: inline; line-height: 1.2; }
         .promo-banner { background: #F8E27D; color: var(--text); padding: 15px; border-radius: 8px; margin-bottom: 20px; font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 16px; text-align: center; letter-spacing: 0.5px; border: 1px solid var(--text);}
@@ -230,22 +218,11 @@
         </div>
     </div>
 
-    <!-- ЭКРАН ВЫБОРА РОЛИ -->
-    <div id="role-screen">
-        <div class="role-box">
-            <div class="role-title">Кто вы сегодня?</div>
-            <div class="role-sub">Trent Dental Boutique</div>
-            <button class="role-btn" onclick="selectRole('patient')">Пациент<small>Запись, план лечения, рекомендации</small></button>
-            <button class="role-btn" onclick="selectRole('doctor')">Врач / Администратор<small>Вход по PIN-коду клиники</small></button>
-            <button class="role-btn" onclick="selectRole('developer')">Разработчик<small>Настройки и данные приложения</small></button>
-        </div>
-    </div>
-
     <!-- МОДАЛКА PIN-КОДА -->
     <div id="pin-modal">
         <div class="pin-box">
-            <div class="pin-title" id="pin-title">Вход сотрудника</div>
-            <div class="pin-sub" id="pin-sub">Введите PIN-код</div>
+            <div class="pin-title" id="pin-title">Подтверждение</div>
+            <div class="pin-sub" id="pin-sub">Введите код доступа</div>
             <input type="password" inputmode="numeric" id="pin-input" class="pin-input" maxlength="8" placeholder="••••">
             <div class="pin-actions">
                 <button class="btn btn-cancel" onclick="closePin()">Отмена</button>
@@ -262,7 +239,7 @@
         </div>
     </div>
 
-    <!-- ПАНЕЛЬ ВРАЧА -->
+    <!-- ПАНЕЛЬ ВРАЧА (скрытая) -->
     <div id="admin-panel">
         <button class="close-admin" onclick="closeAdmin()">×</button>
         <h2>Trent Admin</h2>
@@ -350,7 +327,7 @@
             <div id="clients-list"></div>
         </div>
 
-        <button class="admin-btn" style="background:#555; color:#fff;" onclick="openDevPanel()">⚙ Настройки разработчика</button>
+        <button class="admin-btn" style="background:#555; color:#fff;" onclick="tryOpenDev()">⚙ Настройки разработчика</button>
     </div>
 
     <!-- ПАНЕЛЬ РАЗРАБОТЧИКА -->
@@ -401,12 +378,11 @@
     <!-- 1. ГЛАВНАЯ -->
     <div id="screen-home" class="screen active">
         <div class="welcome-container">
-            <div class="logo-header"><img src="logo4.png" alt="Trent Logo" class="logo-img"></div>
+            <div class="logo-header" onclick="secretClick()"><img src="logo4.png" alt="Trent Logo" class="logo-img"></div>
             <div class="logo-desc">Dental Boutique</div>
             <div class="promo-banner"><span class="highlight">Дарим 10% скидки</span><br>на профессиональную гигиену</div>
             <div class="welcome-manifest">Рутина заботы о себе — это вдохновение. Вернуться в стоматологию? С радостью!</div>
             <button class="btn btn-yellow" onclick="showScreen('booking', document.querySelectorAll('.nav-btn')[1])">Записаться на прием</button>
-            <a class="staff-link" onclick="selectRolePrompt()">Вход для сотрудников</a>
         </div>
     </div>
 
@@ -536,7 +512,7 @@
 
         let visits = JSON.parse(localStorage.getItem('trent_visits')) || [];
 
-        // ======== РОЛИ ========
+        // ======== РОЛИ (скрытые) ========
         function getRole() {
             return localStorage.getItem('trent_role') || null;
         }
@@ -548,27 +524,20 @@
             animateHealth();
         }
 
-        function selectRole(role) {
-            if (role === 'patient') {
-                localStorage.setItem('trent_role', 'patient');
-                document.getElementById('role-screen').classList.remove('show');
-                renderAll();
-                return;
-            }
-            // врач и разработчик — через PIN
-            openPin(role);
-        }
-
-        function selectRolePrompt() {
-            localStorage.removeItem('trent_role');
-            document.getElementById('role-screen').classList.add('show');
+        // Скрытый вход: 5 быстрых тапов по логотипу — врач, 10 — разработчик
+        let clickCount = 0, clickTimer;
+        function secretClick() {
+            clickCount++; clearTimeout(clickTimer);
+            clickTimer = setTimeout(() => { clickCount = 0; }, 1000);
+            if (clickCount >= 10) { openPin('developer'); clickCount = 0; }
+            else if (clickCount >= 5) { openPin('doctor'); clickCount = 0; }
         }
 
         let pinMode = null;
         function openPin(role) {
             pinMode = role;
-            document.getElementById('pin-title').innerText = role === 'doctor' ? 'Вход врача' : 'Вход разработчика';
-            document.getElementById('pin-sub').innerText = 'Введите PIN-код';
+            document.getElementById('pin-title').innerText = 'Подтверждение';
+            document.getElementById('pin-sub').innerText = 'Введите код доступа';
             document.getElementById('pin-input').value = '';
             document.getElementById('pin-modal').classList.add('show');
             setTimeout(() => document.getElementById('pin-input').focus(), 100);
@@ -582,15 +551,13 @@
             if (pinMode === 'doctor' && val === config.doctorPin) {
                 localStorage.setItem('trent_role', 'doctor');
                 closePin();
-                document.getElementById('role-screen').classList.remove('show');
                 openAdmin();
             } else if (pinMode === 'developer' && val === config.devPin) {
                 localStorage.setItem('trent_role', 'developer');
                 closePin();
-                document.getElementById('role-screen').classList.remove('show');
                 openDevPanel();
             } else {
-                document.getElementById('pin-sub').innerText = 'Неверный PIN-код. Попробуйте ещё раз';
+                document.getElementById('pin-sub').innerText = 'Неверный код';
                 document.getElementById('pin-input').value = '';
             }
         }
@@ -616,6 +583,11 @@
         }
         function closeDev() { document.getElementById('dev-panel').style.display = 'none'; }
 
+        function tryOpenDev() {
+            if (getRole() === 'developer') openDevPanel();
+            else openPin('developer');
+        }
+
         function saveTelegramConfig() {
             const token = document.getElementById('dev-token').value.trim();
             const chatId = document.getElementById('dev-chatid').value.trim();
@@ -623,7 +595,7 @@
             BOT_TOKEN = token;
             CHAT_ID = chatId;
             persistConfig();
-            alert('Настройки сохранены. Перезагрузите страницу для применения опроса.');
+            alert('Настройки сохранены. Перезагружаем приложение.');
             location.reload();
         }
 
@@ -738,12 +710,8 @@
         window.addEventListener('load', () => {
             setTimeout(() => {
                 document.getElementById('splash-screen').classList.add('hidden');
-                // Если роль ещё не выбрана — показываем экран выбора
-                if (!getRole()) {
-                    document.getElementById('role-screen').classList.add('show');
-                } else {
-                    renderAll();
-                }
+                // Пациент входит сразу, без вопросов о роли
+                renderAll();
                 setTimeout(() => {
                     document.getElementById('push').classList.add('show');
                     setTimeout(() => { document.getElementById('push').classList.remove('show'); }, 5000);
