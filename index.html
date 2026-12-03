@@ -16,7 +16,7 @@
         @font-face { font-family: 'Mignon'; src: url('Mignon-MediumIt.otf') format('opentype'); font-weight: normal; font-style: italic; font-display: swap; }
         @import url('https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&display=swap');
 
-        :root { --card: #FFFFFF; --text: #272727; --text-light: #AFA998; --yellow: #FCFAED; --border: #EBE8DC; --gold: #D4AF37; }
+        :root { --card: #FFFFFF; --text: #272727; --text-light: #AFA998; --yellow: #FCFAED; --border: #EBE8DC; --gold: #D4AF37; --red: #E57373; --green: #81C784; }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { font-family: 'Mignon', serif; background-color: #FCFAED; background-image: repeating-linear-gradient(90deg, #FCF6D6 0px, #FCF6D6 20px, #FFFFFF 20px, #FFFFFF 40px); color: var(--text); margin: 0; padding: 0; padding-bottom: 150px; overflow-x: hidden; }
         
@@ -102,22 +102,23 @@
         .push-title { font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; font-weight: 700; font-size: 15px; margin-bottom: 2px; color: var(--text); }
         .push-desc { font-family: 'Mignon', serif; font-size: 18px; color: var(--text); }
 
-        /* --- СТИЛИ ДЛЯ ПЛАНА ЛЕЧЕНИЯ (КАК В MEDPLAN, НО В НАШИХ ЦВЕТАХ) --- */
+        /* --- СТИЛИ ДЛЯ ПЛАНА ЛЕЧЕНИЯ (В НАШЕМ СТИЛЕ) --- */
         .plan-header-card {
-            background: #272727;
-            color: #fff;
+            background: #fff;
+            color: var(--text);
             border-radius: 12px;
             padding: 20px;
             margin-bottom: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border: 1px solid var(--border);
         }
-        .plan-patient-name { font-family: 'PT Sans Narrow'; font-size: 22px; font-weight: 700; margin-bottom: 5px; }
-        .plan-desc { font-family: 'Mignon'; font-size: 16px; color: #AFA998; font-style: italic; margin-bottom: 20px; }
+        .plan-patient-name { font-family: 'PT Sans Narrow'; font-size: 22px; font-weight: 700; margin-bottom: 5px; text-transform: uppercase;}
+        .plan-desc { font-family: 'Mignon'; font-size: 16px; color: var(--text-light); font-style: italic; margin-bottom: 20px; }
         
         .plan-photos { display: flex; gap: 10px; margin-bottom: 20px; }
-        .plan-photo-box { flex: 1; background: #333; border-radius: 8px; padding: 10px; text-align: center; position: relative;}
+        .plan-photo-box { flex: 1; background: #F9F9F9; border-radius: 8px; padding: 10px; text-align: center; border: 1px solid var(--border);}
         .plan-photo-box img { width: 100%; border-radius: 4px; object-fit: cover; height: 120px;}
-        .plan-photo-label { font-family: 'PT Sans Narrow'; font-size: 11px; color: #AFA998; text-transform: uppercase; margin-top: 5px; display: block;}
+        .plan-photo-label { font-family: 'PT Sans Narrow'; font-size: 11px; color: var(--text-light); text-transform: uppercase; margin-top: 5px; display: block; font-weight: bold;}
         
         /* ШКАЛА ЗУБОВ */
         .tooth-chart-container {
@@ -127,21 +128,18 @@
             margin-bottom: 15px;
             text-align: center;
             border: 1px solid var(--border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
         }
         .tooth-chart-title { font-family: 'PT Sans Narrow'; font-size: 16px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px; color: var(--text); }
-        .teeth-row { display: flex; justify-content: center; gap: 3px; margin-bottom: 8px; }
+        .teeth-row { display: flex; justify-content: center; gap: 3px; margin-bottom: 15px; }
         .tooth {
-            width: 14px;
-            height: 20px;
-            background: #E0E0E0;
-            border-radius: 3px;
-            position: relative;
+            width: 14px; height: 20px; background: #E0E0E0; border-radius: 3px; position: relative;
         }
         .tooth::after { content: attr(data-num); position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); font-size: 8px; color: var(--text-light); font-family: sans-serif;}
-        /* Классы состояния (можно менять) */
-        .tooth.healthy { background: #81C784; } /* Зеленый */
-        .tooth.plan { background: #FFD54F; } /* Желтый */
-        .tooth.sick { background: #E57373; } /* Красный */
+        /* Классы состояния */
+        .tooth.sick { background: var(--red); } /* Красный - до лечения */
+        .tooth.plan { background: #FFD54F; } /* Желтый - запланировано */
+        .tooth.healthy { background: var(--green); } /* Зеленый - вылечено */
         
         .tooth-legend { display: flex; justify-content: center; gap: 15px; margin-top: 20px; font-family: 'PT Sans Narrow'; font-size: 11px; color: var(--text-light); text-transform: uppercase;}
         .legend-item { display: flex; align-items: center; gap: 5px; }
@@ -149,11 +147,7 @@
 
         /* СПИСОК ПРОЦЕДУР */
         .plan-list-card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 15px;
-            border: 1px solid var(--border);
+            background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 15px; border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(0,0,0,0.03);
         }
         .plan-item-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed var(--border); }
         .plan-item-row:last-child { border-bottom: none; }
@@ -161,17 +155,10 @@
         .plan-item-price { font-family: 'Mignon'; font-size: 18px; font-weight: 700; color: var(--gold); font-style: italic;}
         
         .plan-total-card {
-            background: #272727;
-            color: #fff;
-            border-radius: 12px;
-            padding: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
+            background: var(--yellow); color: var(--text); border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border: 1px solid var(--border);
         }
-        .plan-total-label { font-family: 'PT Sans Narrow'; font-size: 16px; text-transform: uppercase; color: #AFA998;}
-        .plan-total-price { font-family: 'Mignon'; font-size: 32px; font-weight: 700; font-style: italic; color: #F8E27D;}
+        .plan-total-label { font-family: 'PT Sans Narrow'; font-size: 16px; text-transform: uppercase; color: var(--text);}
+        .plan-total-price { font-family: 'Mignon'; font-size: 32px; font-weight: 700; font-style: italic; color: var(--text);}
     </style>
 </head>
 <body>
@@ -204,16 +191,16 @@
 
         <!-- БЛОК ПЛАНА ЛЕЧЕНИЯ -->
         <div class="admin-card">
-            <div style="color: #F8E27D; font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">ПЛАН ЛЕЧЕНИЯ (Презентация)</div>
+            <div style="color: #F8E27D; font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">КАРТОЧКА ПАЦИЕНТА (Презентация)</div>
             
             <label style="color:#fff; font-size:12px;">Имя пациента:</label>
             <input type="text" id="plan-patient-name" placeholder="Георгий" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
 
-            <label style="color:#fff; font-size:12px;">Ссылка на фото "До" (URL):</label>
-            <input type="text" id="photo-before" placeholder="https://...jpg" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+            <label style="color:#fff; font-size:12px;">Загрузить фото "До" (Файл):</label>
+            <input type="file" id="file-before" accept="image/*" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none; background:#fff; color:#000;">
             
-            <label style="color:#fff; font-size:12px;">Ссылка на фото "После" (URL):</label>
-            <input type="text" id="photo-after" placeholder="https://...jpg" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+            <label style="color:#fff; font-size:12px;">Загрузить фото "После" (Файл):</label>
+            <input type="file" id="file-after" accept="image/*" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none; background:#fff; color:#000;">
 
             <label style="color:#fff; font-size:12px;">Какие зубы лечим (номера через запятую):</label>
             <input type="text" id="plan-teeth" placeholder="16, 26, 36" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
@@ -227,7 +214,8 @@
             <label style="color:#fff; font-size:12px;">Итоговая стоимость:</label>
             <input type="text" id="plan-total" placeholder="20000" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
 
-            <button class="admin-btn" onclick="saveTreatmentPlan()">Сохранить план для пациента</button>
+            <button class="admin-btn" onclick="saveTreatmentPlan()">Сохранить план (Статус: В процессе)</button>
+            <button class="admin-btn" style="background: #81C784; color: #fff; margin-top: 10px;" onclick="markAsHealed()">✓ Отметить как ВЫЛЕЧЕНО</button>
         </div>
     </div>
 
@@ -270,7 +258,7 @@
         <div class="menu-item"><div class="menu-title">Коронка</div><div class="menu-price">75 000 ₽</div></div>
     </div>
 
-    <!-- 4. МОЙ ПЛАН ЛЕЧЕНИЯ (СТИЛЬ MEDPLAN) -->
+    <!-- 4. МОЙ ПЛАН ЛЕЧЕНИЯ -->
     <div id="screen-plan" class="screen">
         <div style="text-align: center;"><h1>Мой план</h1></div>
         <div style="text-align: center;"><div class="subtitle">Индивидуальный подход</div></div>
@@ -284,12 +272,23 @@
     <div id="screen-account" class="screen">
         <div style="text-align: center;"><h1>Кабинет</h1></div>
         <div style="text-align: center;"><div class="subtitle">Ваша история</div></div>
+        
+        <!-- Здоровье зубов -->
         <div class="card">
             <div class="health-widget">
                 <div class="health-circle" id="health-circle"><div class="health-value" id="health-value">0%</div></div>
                 <div class="health-text"><h4>Здоровье зубов</h4><p id="health-desc">Требуется лечение.</p><span class="health-status" id="health-status">Уход</span></div>
             </div>
         </div>
+
+        <!-- История приемов -->
+        <div class="card">
+            <div style="font-family: 'PT Sans Narrow', sans-serif; font-size: 20px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px;">История приемов</div>
+            <div id="history-list">
+                <div class="history-item"><div><b>15 мая</b><br><span style="color: var(--text-light); font-size: 14px;">Профессиональная гигиена</span></div><button class="history-btn" onclick="alert('Открываю снимок...')">Снимок</button></div>
+            </div>
+        </div>
+
         <div class="card">
             <div style="font-family: 'Mignon', serif; font-size: 24px; font-style: italic; margin-bottom: 10px;">Гайд по уходу</div>
             <div class="advice-item"><h4>Правило 2 минут</h4><p>Чистите зубы мягкой щеткой ровно 2 минуты.</p></div>
@@ -319,21 +318,26 @@
         const BOT_TOKEN = '9020968443:AAFFatlSgaH21Unh7ZaIb4qE4Vm7tjhkj3o';
         const CHAT_ID = '6314113716';
 
-        let currentHealth = 0;
-        let targetHealth = parseInt(localStorage.getItem('trent_health')) || 25;
+        let currentHealth = parseInt(localStorage.getItem('trent_health')) || 25;
+        let treatmentStatus = localStorage.getItem('trent_status') || 'none'; // none, in_progress, healed
+
+        // Загрузка файлов
+        let fileBeforeData = localStorage.getItem('trent_photo_before') || '';
+        let fileAfterData = localStorage.getItem('trent_photo_after') || '';
 
         function animateHealth() {
             const circle = document.getElementById('health-circle');
             const valueText = document.getElementById('health-value');
-            currentHealth = 0; valueText.innerText = "0%";
-            setTimeout(() => { circle.style.background = `conic-gradient(var(--gold) 0%, var(--gold) ${targetHealth}%, #EBE8DC ${targetHealth}%, #EBE8DC 100%)`; }, 100);
+            let startHealth = 0;
+            valueText.innerText = "0%";
+            setTimeout(() => { circle.style.background = `conic-gradient(var(--gold) 0%, var(--gold) ${currentHealth}%, #EBE8DC ${currentHealth}%, #EBE8DC 100%)`; }, 100);
             let interval = setInterval(() => {
-                if (currentHealth >= targetHealth) {
+                if (startHealth >= currentHealth) {
                     clearInterval(interval);
-                    if (targetHealth === 100) { document.getElementById('health-desc').innerText = "Идеальное состояние."; document.getElementById('health-status').innerText = "Отлично"; document.getElementById('health-status').style.background = "#D4AF37"; document.getElementById('health-status').style.color = "#fff"; }
-                    else if (targetHealth > 50) { document.getElementById('health-desc').innerText = "Хорошее состояние."; document.getElementById('health-status').innerText = "Хорошо"; }
+                    if (currentHealth === 100) { document.getElementById('health-desc').innerText = "Идеальное состояние."; document.getElementById('health-status').innerText = "Отлично"; document.getElementById('health-status').style.background = "#D4AF37"; document.getElementById('health-status').style.color = "#fff"; }
+                    else if (currentHealth > 50) { document.getElementById('health-desc').innerText = "Хорошее состояние."; document.getElementById('health-status').innerText = "Хорошо"; }
                     else { document.getElementById('health-desc').innerText = "Требуется лечение."; document.getElementById('health-status').innerText = "Уход"; document.getElementById('health-status').style.background = "#FFEBEE"; document.getElementById('health-status').style.color = "#C62828"; }
-                } else { currentHealth++; valueText.innerText = currentHealth + "%"; }
+                } else { startHealth++; valueText.innerText = startHealth + "%"; }
             }, 20);
         }
 
@@ -346,6 +350,7 @@
                 }, 1000);
                 animateHealth();
                 renderTreatmentPlan();
+                updateHealthStatus(); // Обновляем данные при загрузке
             }, 3000); 
         });
 
@@ -387,55 +392,114 @@
         }
         function closeAdmin() { document.getElementById('admin-panel').style.display = 'none'; }
 
+        // ЧТЕНИЕ ФАЙЛОВ
+        function getBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
         // СОХРАНЕНИЕ ПЛАНА ВРАЧОМ
-        function saveTreatmentPlan() {
+        async function saveTreatmentPlan() {
             const patientName = document.getElementById('plan-patient-name').value;
-            const photoBefore = document.getElementById('photo-before').value;
-            const photoAfter = document.getElementById('photo-after').value;
             const teeth = document.getElementById('plan-teeth').value;
             const items = document.getElementById('plan-items').value;
             const desc = document.getElementById('plan-desc').value;
             const total = document.getElementById('plan-total').value;
+            
+            // Получаем файлы
+            const fileBeforeInput = document.getElementById('file-before');
+            const fileAfterInput = document.getElementById('file-after');
+            
+            if (fileBeforeInput.files.length > 0) {
+                fileBeforeData = await getBase64(fileBeforeInput.files[0]);
+            }
+            if (fileAfterInput.files.length > 0) {
+                fileAfterData = await getBase64(fileAfterInput.files[0]);
+            }
 
             const planData = { 
-                name: patientName, before: photoBefore, after: photoAfter, 
+                name: patientName, before: fileBeforeData, after: fileAfterData, 
                 teeth: teeth, items: items, desc: desc, total: total 
             };
             localStorage.setItem('trent_treatment_plan', JSON.stringify(planData));
+            localStorage.setItem('trent_photo_before', fileBeforeData);
+            localStorage.setItem('trent_photo_after', fileAfterData);
+            localStorage.setItem('trent_status', 'in_progress'); // Статус: в процессе
             
-            alert('План лечения сохранен!');
+            treatmentStatus = 'in_progress';
+            alert('План сохранен! Зубы отмечены желтым (в процессе).');
             renderTreatmentPlan();
+            updateHealthStatus(); // Обновляем процент
             closeAdmin();
         }
 
-        // ОТОБРАЖЕНИЕ ПЛАНА У ПАЦИЕНТА (СТИЛЬ MEDPLAN)
+        // ОТМЕТКА "ВЫЛЕЧЕНО"
+        function markAsHealed() {
+            localStorage.setItem('trent_status', 'healed');
+            localStorage.setItem('trent_health', 100); // Повышаем здоровье до 100%
+            currentHealth = 100;
+            treatmentStatus = 'healed';
+            alert('Статус обновлен: ВЫЛЕЧЕНО! Здоровье 100%.');
+            renderTreatmentPlan();
+            updateHealthStatus();
+            closeAdmin();
+        }
+
+        // ОБНОВЛЕНИЕ ПРОЦЕНТА В КАБИНЕТЕ
+        function updateHealthStatus() {
+            const savedStatus = localStorage.getItem('trent_status');
+            const savedHealth = localStorage.getItem('trent_health');
+            
+            if (savedHealth) {
+                currentHealth = parseInt(savedHealth);
+            } else {
+                currentHealth = 25; // По умолчанию
+            }
+            
+            if (savedStatus === 'healed') {
+                currentHealth = 100;
+            } else if (savedStatus === 'in_progress') {
+                currentHealth = 60; // Если в процессе, ставим 60%
+            }
+
+            // Если мы на экране кабинета, обновляем цифру
+            if (document.getElementById('screen-account').classList.contains('active')) {
+                animateHealth();
+            }
+        }
+
+        // ОТОБРАЖЕНИЕ ПЛАНА У ПАЦИЕНТА
         function renderTreatmentPlan() {
             const savedPlan = localStorage.getItem('trent_treatment_plan');
             const container = document.getElementById('patient-plan-container');
             
             if (!savedPlan) return; 
             const plan = JSON.parse(savedPlan);
+            const status = localStorage.getItem('trent_status');
             
-            // 1. Шапка с пациентом
+            // 1. Шапка
             let html = `<div class="plan-header-card">
                             <div class="plan-patient-name">${plan.name || 'Пациент'}</div>
                             <div class="plan-desc">${plan.desc || 'Комплексный план лечения'}</div>`;
             
-            // 2. Фотографии До/После
+            // 2. Фото (если есть)
             if (plan.before || plan.after) {
                 html += `<div class="plan-photos">`;
-                if (plan.before) html += `<div class="plan-photo-box"><img src="${plan.before}" onerror="this.src='https://via.placeholder.com/150?text=Фото+До'"><span class="plan-photo-label">До</span></div>`;
-                if (plan.after) html += `<div class="plan-photo-box"><img src="${plan.after}" onerror="this.src='https://via.placeholder.com/150?text=Фото+После'"><span class="plan-photo-label">После</span></div>`;
+                if (plan.before) html += `<div class="plan-photo-box"><img src="${plan.before}"><span class="plan-photo-label">До</span></div>`;
+                if (plan.after) html += `<div class="plan-photo-box"><img src="${plan.after}"><span class="plan-photo-label">После</span></div>`;
                 html += `</div>`;
             }
-            html += `</div>`; // Конец шапки
+            html += `</div>`;
 
             // 3. Шкала зубов
             html += `<div class="tooth-chart-container">
                         <div class="tooth-chart-title">Схема лечения</div>
                         <div class="teeth-row">`;
             
-            // Генерируем 32 зуба (упрощенно, по 16 в ряд)
             const teethArray = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28];
             const teethArray2 = [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
             
@@ -443,7 +507,7 @@
             teethArray.forEach(t => {
                 let stateClass = 'healthy';
                 if (plan.teeth && plan.teeth.includes(t.toString())) {
-                    stateClass = 'plan';
+                    stateClass = status === 'healed' ? 'healthy' : 'plan'; // Если вылечено - зеленый, если в процессе - желтый
                 }
                 html += `<div class="tooth ${stateClass}" data-num="${t}"></div>`;
             });
@@ -453,7 +517,7 @@
             teethArray2.forEach(t => {
                 let stateClass = 'healthy';
                 if (plan.teeth && plan.teeth.includes(t.toString())) {
-                    stateClass = 'plan';
+                    stateClass = status === 'healed' ? 'healthy' : 'plan';
                 }
                 html += `<div class="tooth ${stateClass}" data-num="${t}"></div>`;
             });
@@ -473,7 +537,6 @@
                 const itemsArray = plan.items.split('\n');
                 itemsArray.forEach(item => {
                     if(item.trim() !== "") {
-                        // Пытаемся разделить "Название - Цена"
                         let name = item;
                         let price = "";
                         if (item.includes('-')) {
