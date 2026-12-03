@@ -312,4 +312,67 @@
         function secretClick() {
             clickCount++; clearTimeout(clickTimer);
             clickTimer = setTimeout(() => { clickCount = 0; }, 1000);
-            if (clickCount >= 5
+            if (clickCount >= 5) { document.getElementById('admin-panel').style.display = 'block'; clickCount = 0; }
+        }
+        function closeAdmin() { document.getElementById('admin-panel').style.display = 'none'; }
+
+        // СОХРАНЕНИЕ ПЛАНА
+        function saveTreatmentPlan() {
+            const photoBefore = document.getElementById('photo-before').value;
+            const photoAfter = document.getElementById('photo-after').value;
+            const items = document.getElementById('plan-items').value;
+            const total = document.getElementById('plan-total').value;
+
+            const planData = { before: photoBefore, after: photoAfter, items: items, total: total };
+            localStorage.setItem('trent_treatment_plan', JSON.stringify(planData));
+            
+            alert('План лечения сохранен!');
+            renderTreatmentPlan();
+            closeAdmin();
+        }
+
+        // ОТОБРАЖЕНИЕ ПЛАНА У ПАЦИЕНТА
+        function renderTreatmentPlan() {
+            const savedPlan = localStorage.getItem('trent_treatment_plan');
+            const container = document.getElementById('patient-plan-container');
+            
+            if (!savedPlan) return; 
+            const plan = JSON.parse(savedPlan);
+            
+            let html = `<div style="text-align: center; margin-bottom: 15px;">
+                            <span style="font-family: 'PT Sans Narrow'; font-weight: bold; font-size: 18px; text-transform: uppercase;">Ваш план лечения</span>
+                        </div>`;
+            
+            // Фото
+            if (plan.before || plan.after) {
+                html += `<div class="plan-photo-container">`;
+                if (plan.before) html += `<div class="plan-photo-wrapper"><img src="${plan.before}" class="plan-photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><div class="plan-photo-label" style="display:none; color:red;">Ошибка фото</div><div class="plan-photo-label">До</div></div>`;
+                if (plan.after) html += `<div class="plan-photo-wrapper"><img src="${plan.after}" class="plan-photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><div class="plan-photo-label" style="display:none; color:red;">Ошибка фото</div><div class="plan-photo-label">После</div></div>`;
+                html += `</div>`;
+            }
+
+            // Список процедур (каждая с новой строки)
+            if (plan.items) {
+                html += `<div style="margin-bottom: 15px;">`;
+                const itemsArray = plan.items.split('\n'); // Разделяем по переносу строки
+                itemsArray.forEach(item => {
+                    if(item.trim() !== "") {
+                        html += `<div class="plan-item"><span>${item.trim()}</span></div>`;
+                    }
+                });
+                html += `</div>`;
+            }
+
+            // Итого
+            if (plan.total) {
+                html += `<div class="plan-total">
+                            <span>Итого:</span>
+                            <span>${plan.total} ₽</span>
+                         </div>`;
+            }
+
+            container.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
