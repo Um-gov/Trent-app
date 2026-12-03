@@ -297,6 +297,12 @@
             <button class="admin-btn" onclick="grantAccess()">Создать код доступа</button>
             <div id="acc-result" style="margin-top:15px;"></div>
         </div>
+
+        <!-- КЛИЕНТЫ В ЧАТЕ -->
+        <div class="admin-card">
+            <div style="color: #F8E27D; font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">КЛИЕНТЫ В ЧАТЕ</div>
+            <div id="clients-list"></div>
+        </div>
     </div>
 
     <!-- 1. ГЛАВНАЯ -->
@@ -525,7 +531,13 @@
         function secretClick() {
             clickCount++; clearTimeout(clickTimer);
             clickTimer = setTimeout(() => { clickCount = 0; }, 1000);
-            if (clickCount >= 5) { document.getElementById('admin-panel').style.display = 'block'; renderToothInputs(); renderCareAdmin(); clickCount = 0; }
+            if (clickCount >= 5) {
+                document.getElementById('admin-panel').style.display = 'block';
+                renderToothInputs();
+                renderCareAdmin();
+                renderClients();
+                clickCount = 0;
+            }
         }
         function closeAdmin() { document.getElementById('admin-panel').style.display = 'none'; }
 
@@ -789,6 +801,32 @@
             || ('T' + Math.random().toString(36).slice(2, 8).toUpperCase());
         localStorage.setItem('trent_session', CHAT_SESSION);
 
+        // ======== РЕЕСТР ОБРАЩЕНИЙ ========
+        let clientSessions = JSON.parse(localStorage.getItem('trent_sessions')) || [];
+
+        function registerSession() {
+            const identity = getIdentity();
+            const name = identity && identity.name ? identity.name : 'Без профиля';
+            const phone = identity ? identity.key : '';
+
+            const existing = clientSessions.find(s => s.code === CHAT_SESSION);
+            if (existing) {
+                // если пациент привязался к коду уже после первого сообщения — обновляем профиль
+                existing.name = name;
+                existing.phone = phone;
+                existing.lastActivity = new Date().toISOString();
+            } else {
+                clientSessions.push({
+                    code: CHAT_SESSION,
+                    name: name,
+                    phone: phone,
+                    created: new Date().toISOString(),
+                    lastActivity: new Date().toISOString()
+                });
+            }
+            localStorage.setItem('trent_sessions', JSON.stringify(clientSessions));
+        }
+
         let chatHistory = JSON.parse(localStorage.getItem('trent_chat')) || [];
         let chatPollTimer = null;
         let updateOffset = 0;
@@ -820,14 +858,21 @@
             input.value = '';
             renderChat();
 
-            // Первое сообщение в сессии — с приветствием и контекстом
+            const identity = getIdentity();
+            const who = identity && identity.name
+                ? `${identity.name}${identity.key ? ' (+' + identity.key + ')' : ''}`
+                : 'пациент без профиля';
+
+            // Первое сообщение в сессии — с расширенным приветствием
             let prefix = '';
             if (!localStorage.getItem('trent_chat_greeted')) {
-                const identity = getIdentity();
-                prefix = `🆕 Новая сессия чата #${CHAT_SESSION}\n` +
-                         (identity && identity.name ? `👤 ${identity.name}` : '') + '\n\n';
+                prefix = `🆕 Новая сессия чата\n` +
+                         `👤 ${who}\n` +
+                         `🔖 Сессия: #${CHAT_SESSION}\n\n`;
                 localStorage.setItem('trent_chat_greeted', '1');
             }
+
+            registerSession();
 
             try {
                 await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
@@ -835,7 +880,7 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         chat_id: CHAT_ID,
-                        text: `${prefix}💬 #${CHAT_SESSION}\n${text}`
+                        text: `${prefix}💬 #${CHAT_SESSION} — ${who}\n${text}`
                     })
                 });
             } catch (e) {
@@ -1048,6 +1093,32 @@
                 `Код пациента: <b style="color:#F8E27D; font-size:20px;">${code}</b><br>
                  <span style="font-size:12px; opacity:0.8;">Продиктуйте его по телефону или отправьте ссылку:</span><br>
                  <button class="admin-btn" onclick="navigator.clipboard.writeText('${link}'); alert('Ссылка скопирована')">Скопировать ссылку-приглашение</button>`;
+        }
+
+        // ======== КЛИЕНТЫ В ЧАТЕ (админка) ========
+        function renderClients() {
+            const list = document.getElementById('clients-list');
+            if (!list) return;
+
+            if (clientSessions.length === 0) {
+                list.innerHTML = '<div style="opacity:0.7; font-size:14px;">Обращений пока нет</div>';
+                return;
+            }
+
+            const sorted = [...clientSessions].sort((a, b) => new Date(b.lastActivity) - new Date(a.lastActivity));
+            list.innerHTML = sorted.map(s => `
+                <div style="background:#555; padding:8px; margin-bottom:6px; border-radius:4px; font-size:14px;">
+                    <b style="color:#F8E27D;">#${s.code}</b> — ${s.name}${s.phone ? ', +7' + s.phone : ''}<br>
+                    <span style="opacity:0.7; font-size:12px;">Активность: ${new Date(s.lastActivity).toLocaleString('ru-RU')}</span>
+                    <button style="float:right; background:#F8E27D; color:#272727; border:none; padding:4px 8px; font-weight:700; cursor:pointer; border-radius:3px; font-family:'PT Sans Narrow'; text-transform:uppercase; font-size:11px;"
+                        onclick="copyReplyCode('${s.code}')">Ответить</button>
+                </div>
+            `).join('');
+        }
+
+        function copyReplyCode(code) {
+            navigator.clipboard.writeText('#' + code + ' ');
+            alert('Скопировано: #' + code + ' — вставьте в начало сообщения в Telegram, и ответ дойдёт до пациента');
         }
 
         // ======== ОПРОС TELEGRAM (чат + рекомендации + коды доступа) ========
