@@ -283,6 +283,20 @@
             <button class="admin-btn" onclick="addCare()">Отправить рекомендацию</button>
             <div id="care-admin-list" style="margin-top:15px;"></div>
         </div>
+
+        <!-- ВЫДАЧА ДОСТУПА -->
+        <div class="admin-card">
+            <div style="color: #F8E27D; font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">ВЫДАТЬ ДОСТУП ПАЦИЕНТУ</div>
+
+            <label style="color:#fff; font-size:12px;">Телефон пациента:</label>
+            <input type="tel" id="acc-phone" placeholder="+7 999 123-45-67" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+
+            <label style="color:#fff; font-size:12px;">Имя пациента:</label>
+            <input type="text" id="acc-name" placeholder="Георгий" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+
+            <button class="admin-btn" onclick="grantAccess()">Создать код доступа</button>
+            <div id="acc-result" style="margin-top:15px;"></div>
+        </div>
     </div>
 
     <!-- 1. ГЛАВНАЯ -->
@@ -401,6 +415,12 @@
         const BOT_TOKEN = '9020968443:AAFFatlSgaH21Unh7ZaIb4qE4Vm7tjhkj3o';
         const CHAT_ID = '6314113716';
 
+        // Ссылка вида ...html#access=123456 — код подхватится автоматически
+        (function () {
+            const m = location.hash.match(/access=(\d+)/);
+            if (m) localStorage.setItem('trent_pending_code', m[1]);
+        })();
+
         let visits = JSON.parse(localStorage.getItem('trent_visits')) || [];
 
         // ======== ПАЦИЕНТ УСТРОЙСТВА ========
@@ -460,6 +480,8 @@
                 renderTreatmentPlan();
                 animateHealth();
                 startChatPolling();
+                // Пациент открыл ссылку с кодом — забираем коды из Telegram
+                if (localStorage.getItem('trent_pending_code')) fetchAccessCodesOnce();
             }, 3000);
         });
 
@@ -656,15 +678,9 @@
             const container = document.getElementById('patient-plan-container');
             const currentVisits = getCurrentVisits();
 
-            // Пациент ещё не привязан к устройству
+            // Пациент ещё не привязан — предлагаем код доступа
             if (currentVisits === null) {
-                container.innerHTML = `
-                    <div class="card">
-                        <p style="font-family:'Mignon'; font-style:italic; text-align:center;">Введите имя и телефон, который вы указывали при записи, — план лечения привязан к номеру.</p>
-                        <div class="form-group"><label>Имя</label><input type="text" id="link-name" placeholder="Ваше имя"></div>
-                        <div class="form-group"><label>Телефон</label><input type="tel" id="link-phone" placeholder="+7 (___) ___-__-__"></div>
-                        <button class="btn" onclick="linkIdentity()">Привязать</button>
-                    </div>`;
+                container.innerHTML = renderLinkCard('plan');
                 return;
             }
 
@@ -899,15 +915,9 @@
             const box = document.getElementById('care-container');
             const identity = getIdentity();
 
-            // Если пациент ещё не привязан — просим ввести имя и телефон
+            // Пациент ещё не привязан — предлагаем код доступа
             if (!identity || !identity.key) {
-                box.innerHTML = `
-                    <div class="card">
-                        <p style="font-family:'Mignon'; font-style:italic; text-align:center;">Введите имя и телефон, который вы указывали при записи — врач привязывает рекомендации к номеру.</p>
-                        <div class="form-group"><label>Имя</label><input type="text" id="link-name" placeholder="Ваше имя"></div>
-                        <div class="form-group"><label>Телефон</label><input type="tel" id="link-phone" placeholder="+7 (___) ___-__-__"></div>
-                        <button class="btn" onclick="linkIdentity()">Привязать</button>
-                    </div>`;
+                box.innerHTML = renderLinkCard('care');
                 return;
             }
 
@@ -938,18 +948,156 @@
             localStorage.setItem('trent_care_plans', JSON.stringify(carePlans));
         }
 
-        function linkIdentity() {
-            const name = document.getElementById('link-name').value.trim();
-            const phone = document.getElementById('link-phone').value;
-            if (!name || !normPhone(phone)) { alert('Заполните имя и телефон'); return; }
-            localStorage.setItem('trent_identity', JSON.stringify({ name: name, key: normPhone(phone) }));
+        // ======== КОДЫ ДОСТУПА ========
+        let accessCodes = JSON.parse(localStorage.getItem('trent_access_codes')) || [];
+        let seenUpdates = new Set(JSON.parse(localStorage.getItem('trent_seen_updates') || '[]'));
+
+        function saveSeenUpdates() {
+            try { localStorage.setItem('trent_seen_updates', JSON.stringify([...seenUpdates].slice(-500))); } catch (e) {}
+        }
+
+        // Единая форма привязки по коду (для вкладок «План» и «Забота»)
+        function renderLinkCard(prefix) {
+            return `
+                <div class="card">
+                    <p style="font-family:'Mignon'; font-style:italic; text-align:center;">Клиника выдала вам код доступа. Введите его — план, снимки и рекомендации привяжутся к вашему профилю.</p>
+                    <div class="form-group"><label>Код доступа</label><input type="text" inputmode="numeric" id="link-code-${prefix}" placeholder="6-значный код" maxlength="6"></div>
+                    <button class="btn" onclick="linkIdentity('${prefix}')">Открыть мой профиль</button>
+                </div>`;
+        }
+
+        function tryBindByCode(code) {
+            const used = JSON.parse(localStorage.getItem('trent_used_codes') || '[]');
+            if (used.includes(code)) { alert('Этот код уже использован. Попросите клинику выдать новый.'); return true; }
+
+            const entry = accessCodes.find(c => c.code === code);
+            if (!entry) return false;
+
+            used.push(code);
+            localStorage.setItem('trent_used_codes', JSON.stringify(used));
+            localStorage.setItem('trent_identity', JSON.stringify({ name: entry.name, key: entry.phone }));
+
+            accessCodes = accessCodes.filter(c => c.code !== code);
+            localStorage.setItem('trent_access_codes', JSON.stringify(accessCodes));
+
             renderCare();
             renderTreatmentPlan();
             renderHistory();
             animateHealth();
+            return true;
         }
 
-        // ======== ОПРОС TELEGRAM (чат поддержки + рекомендации врача) ========
+        async function linkIdentity(prefix) {
+            const el = document.getElementById('link-code-' + prefix);
+            const code = (el ? el.value : '').trim();
+            if (!code) { alert('Введите код доступа от клиники'); return; }
+
+            if (tryBindByCode(code)) return;
+
+            // Кода в уже полученных обновлениях нет — один раз забираем свежие
+            await fetchAccessCodesOnce();
+            if (!tryBindByCode(code)) {
+                alert('Код не найден. Проверьте цифры и попробуйте ещё раз.');
+            }
+        }
+
+        // Один раз забрать все свежие обновления (пациент открыл приложение позже)
+        async function fetchAccessCodesOnce() {
+            try {
+                const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?offset=0`);
+                const data = await res.json();
+                if (!data.ok) return;
+                data.result.forEach(handleUpdate);
+                saveSeenUpdates();
+                tryPendingAccess();
+            } catch (e) {}
+        }
+
+        // Автопривязка по коду из ссылки ...#access=123456
+        function tryPendingAccess() {
+            const pending = localStorage.getItem('trent_pending_code');
+            if (pending && tryBindByCode(pending)) {
+                localStorage.removeItem('trent_pending_code');
+                history.replaceState(null, '', location.pathname);
+            }
+        }
+
+        // Врач выдаёт код доступа
+        async function grantAccess() {
+            const phone = normPhone(document.getElementById('acc-phone').value);
+            const name = document.getElementById('acc-name').value.trim();
+            if (!phone || !name) { alert('Заполните имя и телефон пациента'); return; }
+
+            const code = String(Math.floor(100000 + Math.random() * 900000)); // 6 цифр
+
+            // Уходим в Telegram-группу — оттуда его заберёт устройство пациента
+            try {
+                await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: CHAT_ID, text: `#ACCESS ${code} | ${phone} | ${name}` })
+                });
+            } catch (e) {
+                alert('Не удалось отправить код в Telegram — пациент его не получит.');
+            }
+
+            const base = location.href.split('#')[0];
+            const link = base + '#access=' + code;
+
+            document.getElementById('acc-result').innerHTML =
+                `Код пациента: <b style="color:#F8E27D; font-size:20px;">${code}</b><br>
+                 <span style="font-size:12px; opacity:0.8;">Продиктуйте его по телефону или отправьте ссылку:</span><br>
+                 <button class="admin-btn" onclick="navigator.clipboard.writeText('${link}'); alert('Ссылка скопирована')">Скопировать ссылку-приглашение</button>`;
+        }
+
+        // ======== ОПРОС TELEGRAM (чат + рекомендации + коды доступа) ========
+        function handleUpdate(u) {
+            if (seenUpdates.has(u.update_id)) return;
+            seenUpdates.add(u.update_id);
+            updateOffset = Math.max(updateOffset, u.update_id + 1);
+
+            const msg = u.message;
+            if (!msg || !msg.text || String(msg.chat.id) !== CHAT_ID) return;
+
+            // Код доступа от клиники: #ACCESS <код> | <телефон> | <имя>
+            if (msg.text.startsWith('#ACCESS')) {
+                const m = msg.text.match(/^#ACCESS\s+(\d{4,8})\s*\|\s*(\d{10})\s*\|\s*(.+)$/);
+                if (m) {
+                    accessCodes.push({ code: m[1], phone: m[2], name: m[3].trim() });
+                    tryPendingAccess();
+                }
+                return;
+            }
+
+            // Персональные рекомендации от врача
+            if (msg.text.startsWith('#CARE')) {
+                const m = msg.text.match(/^#CARE\s+(\d{10})\s*\|\s*([^|]+)\|\s*([\s\S]+?)(?:\s*\|\s*([^|\n]+))?$/);
+                if (m) {
+                    const identity = getIdentity();
+                    // Показываем только на устройстве того пациента, чей телефон совпал
+                    if (identity && identity.key === m[1]) {
+                        storeCare({
+                            key: m[1],
+                            title: m[2].trim(),
+                            text: m[3].trim(),
+                            doctor: (m[4] || 'Trent').trim(),
+                            created: msg.date ? new Date(msg.date * 1000).toISOString() : new Date().toISOString()
+                        });
+                        renderCare();
+                    }
+                }
+                return;
+            }
+
+            // Ответ администратора: "#T4K9X2 Текст ответа"
+            const match = msg.text.match(/^#([A-Z0-9]+)\s+([\s\S]+)/);
+            if (match && match[1] === CHAT_SESSION) {
+                chatHistory.push({ from: 'admin', text: match[2] });
+                localStorage.setItem('trent_chat', JSON.stringify(chatHistory));
+                if (document.getElementById('chat-window').classList.contains('open')) renderChat();
+            }
+        }
+
         function startChatPolling() {
             clearInterval(chatPollTimer);
             chatPollTimer = setInterval(async () => {
@@ -959,40 +1107,8 @@
                     );
                     const data = await res.json();
                     if (!data.ok) return;
-
-                    data.result.forEach(u => {
-                        updateOffset = Math.max(updateOffset, u.update_id + 1);
-                        const msg = u.message;
-                        if (!msg || !msg.text || String(msg.chat.id) !== CHAT_ID) return;
-
-                        // Персональные рекомендации от врача
-                        if (msg.text.startsWith('#CARE')) {
-                            const m = msg.text.match(/^#CARE\s+(\d{10})\s*\|\s*([^|]+)\|\s*([\s\S]+?)(?:\s*\|\s*([^|\n]+))?$/);
-                            if (m) {
-                                const identity = getIdentity();
-                                // Показываем только на устройстве того пациента, чей телефон совпал
-                                if (identity && identity.key === m[1]) {
-                                    storeCare({
-                                        key: m[1],
-                                        title: m[2].trim(),
-                                        text: m[3].trim(),
-                                        doctor: (m[4] || 'Trent').trim(),
-                                        created: msg.date ? new Date(msg.date * 1000).toISOString() : new Date().toISOString()
-                                    });
-                                    renderCare();
-                                }
-                            }
-                            return; // не попадает в чат поддержки
-                        }
-
-                        // Ответ администратора: "#T4K9X2 Текст ответа"
-                        const match = msg.text.match(/^#([A-Z0-9]+)\s+([\s\S]+)/);
-                        if (match && match[1] === CHAT_SESSION) {
-                            chatHistory.push({ from: 'admin', text: match[2] });
-                            localStorage.setItem('trent_chat', JSON.stringify(chatHistory));
-                            if (document.getElementById('chat-window').classList.contains('open')) renderChat();
-                        }
-                    });
+                    data.result.forEach(handleUpdate);
+                    saveSeenUpdates();
                 } catch (e) { /* тихо ждём следующего тика */ }
             }, 8000);
         }
