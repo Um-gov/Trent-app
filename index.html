@@ -102,15 +102,76 @@
         .push-title { font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; font-weight: 700; font-size: 15px; margin-bottom: 2px; color: var(--text); }
         .push-desc { font-family: 'Mignon', serif; font-size: 18px; color: var(--text); }
 
-        /* Стили для плана лечения */
-        .plan-photo-container { display: flex; gap: 10px; margin-bottom: 15px; }
-        .plan-photo-wrapper { flex: 1; display: flex; flex-direction: column; align-items: center; }
-        .plan-photo { width: 100%; border-radius: 8px; border: 1px solid var(--border); display: block; }
-        .plan-photo-label { font-size: 12px; margin-top: 5px; color: var(--text-light); font-family: 'PT Sans Narrow'; text-transform: uppercase;}
+        /* --- СТИЛИ ДЛЯ ПЛАНА ЛЕЧЕНИЯ (КАК В MEDPLAN, НО В НАШИХ ЦВЕТАХ) --- */
+        .plan-header-card {
+            background: #272727;
+            color: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .plan-patient-name { font-family: 'PT Sans Narrow'; font-size: 22px; font-weight: 700; margin-bottom: 5px; }
+        .plan-desc { font-family: 'Mignon'; font-size: 16px; color: #AFA998; font-style: italic; margin-bottom: 20px; }
         
-        .plan-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed var(--border); font-size: 18px;}
-        .plan-item:last-child { border-bottom: none; }
-        .plan-total { display: flex; justify-content: space-between; margin-top: 15px; padding-top: 15px; border-top: 2px solid var(--text); font-weight: bold; font-size: 22px; font-family: 'PT Sans Narrow';}
+        .plan-photos { display: flex; gap: 10px; margin-bottom: 20px; }
+        .plan-photo-box { flex: 1; background: #333; border-radius: 8px; padding: 10px; text-align: center; position: relative;}
+        .plan-photo-box img { width: 100%; border-radius: 4px; object-fit: cover; height: 120px;}
+        .plan-photo-label { font-family: 'PT Sans Narrow'; font-size: 11px; color: #AFA998; text-transform: uppercase; margin-top: 5px; display: block;}
+        
+        /* ШКАЛА ЗУБОВ */
+        .tooth-chart-container {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .tooth-chart-title { font-family: 'PT Sans Narrow'; font-size: 16px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px; color: var(--text); }
+        .teeth-row { display: flex; justify-content: center; gap: 3px; margin-bottom: 8px; }
+        .tooth {
+            width: 14px;
+            height: 20px;
+            background: #E0E0E0;
+            border-radius: 3px;
+            position: relative;
+        }
+        .tooth::after { content: attr(data-num); position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); font-size: 8px; color: var(--text-light); font-family: sans-serif;}
+        /* Классы состояния (можно менять) */
+        .tooth.healthy { background: #81C784; } /* Зеленый */
+        .tooth.plan { background: #FFD54F; } /* Желтый */
+        .tooth.sick { background: #E57373; } /* Красный */
+        
+        .tooth-legend { display: flex; justify-content: center; gap: 15px; margin-top: 20px; font-family: 'PT Sans Narrow'; font-size: 11px; color: var(--text-light); text-transform: uppercase;}
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        .legend-box { width: 10px; height: 10px; border-radius: 2px; }
+
+        /* СПИСОК ПРОЦЕДУР */
+        .plan-list-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+        }
+        .plan-item-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed var(--border); }
+        .plan-item-row:last-child { border-bottom: none; }
+        .plan-item-name { font-family: 'PT Sans Narrow'; font-size: 16px; font-weight: 700; color: var(--text);}
+        .plan-item-price { font-family: 'Mignon'; font-size: 18px; font-weight: 700; color: var(--gold); font-style: italic;}
+        
+        .plan-total-card {
+            background: #272727;
+            color: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .plan-total-label { font-family: 'PT Sans Narrow'; font-size: 16px; text-transform: uppercase; color: #AFA998;}
+        .plan-total-price { font-family: 'Mignon'; font-size: 32px; font-weight: 700; font-style: italic; color: #F8E27D;}
     </style>
 </head>
 <body>
@@ -141,18 +202,28 @@
             <div>Заявок сегодня: <b>3</b></div>
         </div>
 
+        <!-- БЛОК ПЛАНА ЛЕЧЕНИЯ -->
         <div class="admin-card">
-            <div style="color: #F8E27D; font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">ПЛАН ЛЕЧЕНИЯ</div>
+            <div style="color: #F8E27D; font-size: 14px; margin-bottom: 10px; font-family: 'PT Sans Narrow'; font-weight: 700;">ПЛАН ЛЕЧЕНИЯ (Презентация)</div>
             
+            <label style="color:#fff; font-size:12px;">Имя пациента:</label>
+            <input type="text" id="plan-patient-name" placeholder="Георгий" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+
             <label style="color:#fff; font-size:12px;">Ссылка на фото "До" (URL):</label>
             <input type="text" id="photo-before" placeholder="https://...jpg" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
             
             <label style="color:#fff; font-size:12px;">Ссылка на фото "После" (URL):</label>
             <input type="text" id="photo-after" placeholder="https://...jpg" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
 
-            <label style="color:#fff; font-size:12px;">Список процедур (каждая с новой строки):</label>
-            <textarea id="plan-items" placeholder="Пломба 16 зуб - 5000&#10;Коронка 26 - 15000" style="width: 100%; height: 80px; margin-bottom: 10px; padding: 10px; border-radius: 4px; border: none; font-family: inherit; font-size: 14px;"></textarea>
+            <label style="color:#fff; font-size:12px;">Какие зубы лечим (номера через запятую):</label>
+            <input type="text" id="plan-teeth" placeholder="16, 26, 36" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
+
+            <label style="color:#fff; font-size:12px;">Список процедур (Название - Цена):</label>
+            <textarea id="plan-items" placeholder="Пломба 16 - 5000&#10;Коронка 26 - 15000" style="width: 100%; height: 80px; margin-bottom: 10px; padding: 10px; border-radius: 4px; border: none; font-family: inherit; font-size: 14px;"></textarea>
             
+            <label style="color:#fff; font-size:12px;">Описание:</label>
+            <textarea id="plan-desc" placeholder="Комплексный план лечения..." style="width: 100%; height: 60px; margin-bottom: 10px; padding: 10px; border-radius: 4px; border: none; font-family: inherit; font-size: 14px;"></textarea>
+
             <label style="color:#fff; font-size:12px;">Итоговая стоимость:</label>
             <input type="text" id="plan-total" placeholder="20000" style="width:100%; padding:8px; margin-bottom:10px; border-radius:4px; border:none;">
 
@@ -199,12 +270,12 @@
         <div class="menu-item"><div class="menu-title">Коронка</div><div class="menu-price">75 000 ₽</div></div>
     </div>
 
-    <!-- 4. МОЙ ПЛАН ЛЕЧЕНИЯ -->
+    <!-- 4. МОЙ ПЛАН ЛЕЧЕНИЯ (СТИЛЬ MEDPLAN) -->
     <div id="screen-plan" class="screen">
         <div style="text-align: center;"><h1>Мой план</h1></div>
-        <div style="text-align: center;"><div class="subtitle">Индивидуальное лечение</div></div>
+        <div style="text-align: center;"><div class="subtitle">Индивидуальный подход</div></div>
         
-        <div class="card" id="patient-plan-container">
+        <div id="patient-plan-container">
             <p style="text-align: center; color: var(--text-light); font-style: italic;">План лечения пока не назначен. Обратитесь к врачу.</p>
         </div>
     </div>
@@ -316,14 +387,20 @@
         }
         function closeAdmin() { document.getElementById('admin-panel').style.display = 'none'; }
 
-        // СОХРАНЕНИЕ ПЛАНА
+        // СОХРАНЕНИЕ ПЛАНА ВРАЧОМ
         function saveTreatmentPlan() {
+            const patientName = document.getElementById('plan-patient-name').value;
             const photoBefore = document.getElementById('photo-before').value;
             const photoAfter = document.getElementById('photo-after').value;
+            const teeth = document.getElementById('plan-teeth').value;
             const items = document.getElementById('plan-items').value;
+            const desc = document.getElementById('plan-desc').value;
             const total = document.getElementById('plan-total').value;
 
-            const planData = { before: photoBefore, after: photoAfter, items: items, total: total };
+            const planData = { 
+                name: patientName, before: photoBefore, after: photoAfter, 
+                teeth: teeth, items: items, desc: desc, total: total 
+            };
             localStorage.setItem('trent_treatment_plan', JSON.stringify(planData));
             
             alert('План лечения сохранен!');
@@ -331,7 +408,7 @@
             closeAdmin();
         }
 
-        // ОТОБРАЖЕНИЕ ПЛАНА У ПАЦИЕНТА
+        // ОТОБРАЖЕНИЕ ПЛАНА У ПАЦИЕНТА (СТИЛЬ MEDPLAN)
         function renderTreatmentPlan() {
             const savedPlan = localStorage.getItem('trent_treatment_plan');
             const container = document.getElementById('patient-plan-container');
@@ -339,35 +416,85 @@
             if (!savedPlan) return; 
             const plan = JSON.parse(savedPlan);
             
-            let html = `<div style="text-align: center; margin-bottom: 15px;">
-                            <span style="font-family: 'PT Sans Narrow'; font-weight: bold; font-size: 18px; text-transform: uppercase;">Ваш план лечения</span>
-                        </div>`;
+            // 1. Шапка с пациентом
+            let html = `<div class="plan-header-card">
+                            <div class="plan-patient-name">${plan.name || 'Пациент'}</div>
+                            <div class="plan-desc">${plan.desc || 'Комплексный план лечения'}</div>`;
             
-            // Фото
+            // 2. Фотографии До/После
             if (plan.before || plan.after) {
-                html += `<div class="plan-photo-container">`;
-                if (plan.before) html += `<div class="plan-photo-wrapper"><img src="${plan.before}" class="plan-photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><div class="plan-photo-label" style="display:none; color:red;">Ошибка фото</div><div class="plan-photo-label">До</div></div>`;
-                if (plan.after) html += `<div class="plan-photo-wrapper"><img src="${plan.after}" class="plan-photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><div class="plan-photo-label" style="display:none; color:red;">Ошибка фото</div><div class="plan-photo-label">После</div></div>`;
+                html += `<div class="plan-photos">`;
+                if (plan.before) html += `<div class="plan-photo-box"><img src="${plan.before}" onerror="this.src='https://via.placeholder.com/150?text=Фото+До'"><span class="plan-photo-label">До</span></div>`;
+                if (plan.after) html += `<div class="plan-photo-box"><img src="${plan.after}" onerror="this.src='https://via.placeholder.com/150?text=Фото+После'"><span class="plan-photo-label">После</span></div>`;
                 html += `</div>`;
             }
+            html += `</div>`; // Конец шапки
 
-            // Список процедур (каждая с новой строки)
+            // 3. Шкала зубов
+            html += `<div class="tooth-chart-container">
+                        <div class="tooth-chart-title">Схема лечения</div>
+                        <div class="teeth-row">`;
+            
+            // Генерируем 32 зуба (упрощенно, по 16 в ряд)
+            const teethArray = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28];
+            const teethArray2 = [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+            
+            // Верхний ряд
+            teethArray.forEach(t => {
+                let stateClass = 'healthy';
+                if (plan.teeth && plan.teeth.includes(t.toString())) {
+                    stateClass = 'plan';
+                }
+                html += `<div class="tooth ${stateClass}" data-num="${t}"></div>`;
+            });
+            html += `</div><div class="teeth-row">`;
+            
+            // Нижний ряд
+            teethArray2.forEach(t => {
+                let stateClass = 'healthy';
+                if (plan.teeth && plan.teeth.includes(t.toString())) {
+                    stateClass = 'plan';
+                }
+                html += `<div class="tooth ${stateClass}" data-num="${t}"></div>`;
+            });
+
+            html += `</div>
+                        <div class="tooth-legend">
+                            <div class="legend-item"><div class="legend-box" style="background:#81C784;"></div> Здоровый</div>
+                            <div class="legend-item"><div class="legend-box" style="background:#FFD54F;"></div> В плане</div>
+                            <div class="legend-item"><div class="legend-box" style="background:#E57373;"></div> Требует лечения</div>
+                        </div>
+                    </div>`;
+
+            // 4. Список процедур
             if (plan.items) {
-                html += `<div style="margin-bottom: 15px;">`;
-                const itemsArray = plan.items.split('\n'); // Разделяем по переносу строки
+                html += `<div class="plan-list-card">
+                            <div class="tooth-chart-title" style="text-align:left; margin-bottom:10px;">Этапы лечения</div>`;
+                const itemsArray = plan.items.split('\n');
                 itemsArray.forEach(item => {
                     if(item.trim() !== "") {
-                        html += `<div class="plan-item"><span>${item.trim()}</span></div>`;
+                        // Пытаемся разделить "Название - Цена"
+                        let name = item;
+                        let price = "";
+                        if (item.includes('-')) {
+                            const parts = item.split('-');
+                            name = parts[0].trim();
+                            price = parts[1].trim();
+                        }
+                        html += `<div class="plan-item-row">
+                                    <span class="plan-item-name">${name}</span>
+                                    <span class="plan-item-price">${price}</span>
+                                 </div>`;
                     }
                 });
                 html += `</div>`;
             }
 
-            // Итого
+            // 5. Итого
             if (plan.total) {
-                html += `<div class="plan-total">
-                            <span>Итого:</span>
-                            <span>${plan.total} ₽</span>
+                html += `<div class="plan-total-card">
+                            <span class="plan-total-label">Итого:</span>
+                            <span class="plan-total-price">${plan.total} ₽</span>
                          </div>`;
             }
 
