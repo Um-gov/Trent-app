@@ -142,10 +142,10 @@
         .modal-photo-box img { width: 100%; border-radius: 8px; border: 1px solid var(--border); height: 150px; object-fit: cover;}
         .modal-photo-label { font-family: 'PT Sans Narrow'; font-size: 12px; text-transform: uppercase; font-weight: 700; margin-top: 5px; color: var(--text-light);}
 
-        /* ПЛАВАЮЩАЯ КНОПКА ЧАТА */
-        #chat-fab { position: fixed; right: 18px; bottom: 92px; width: 58px; height: 58px; border-radius: 50%; background: var(--text); border: 2px solid var(--yellow); display: none; justify-content: center; align-items: center; z-index: 150; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.18); transition: transform 0.2s ease; }
+        /* ПЛАВАЮЩАЯ КНОПКА ЧАТА — белая с жёлтой обводкой */
+        #chat-fab { position: fixed; right: 18px; bottom: 92px; width: 58px; height: 58px; border-radius: 50%; background: #FFFFFF; border: 2px solid var(--yellow); display: none; justify-content: center; align-items: center; z-index: 150; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.12); transition: transform 0.2s ease; }
         #chat-fab:active { transform: scale(0.92); }
-        #chat-fab svg { width: 26px; height: 26px; fill: none; stroke: var(--yellow); stroke-width: 2; }
+        #chat-fab svg { width: 26px; height: 26px; fill: none; stroke: var(--text); stroke-width: 2; }
 
         /* ВСПЛЫВАЮЩЕЕ ОКНО ЧАТА */
         #chat-popup { position: fixed; left: 0; right: 0; bottom: 0; height: 58%; background: #FCFAED; border-radius: 20px 20px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,0.2); z-index: 250; display: none; flex-direction: column; transform: translateY(100%); transition: transform 0.35s ease; max-width: 500px; margin: 0 auto; }
@@ -276,7 +276,19 @@
         </div>
     </div>
 
-    <!-- 3. МОЙ ПЛАН ЛЕЧЕНИЯ -->
+    <!-- 3. МЕНЮ -->
+    <div id="screen-menu" class="screen">
+        <div style="text-align: center; margin-bottom: 20px;"><h1>Меню</h1></div>
+        <div style="text-align: center;"><div class="subtitle">Услуги и цены</div></div>
+        <div style="text-align: center;"><div class="menu-category">Терапия</div></div>
+        <div class="menu-item"><div class="menu-title">Профессиональная гигиена</div><div class="menu-price">15 000 ₽</div></div>
+        <div class="menu-item"><div class="menu-title">Лечение кариеса</div><div class="menu-price">от 15 000 ₽</div></div>
+        <div style="text-align: center;"><div class="menu-category">Ортопедия</div></div>
+        <div class="menu-item"><div class="menu-title">Винир</div><div class="menu-price">от 85 000 ₽</div></div>
+        <div class="menu-item"><div class="menu-title">Коронка</div><div class="menu-price">75 000 ₽</div></div>
+    </div>
+
+    <!-- 4. МОЙ ПЛАН ЛЕЧЕНИЯ -->
     <div id="screen-plan" class="screen">
         <div style="text-align: center;"><h1>Мой план</h1></div>
         <div style="text-align: center;"><div class="subtitle">Индивидуальный подход</div></div>
@@ -286,7 +298,7 @@
         </div>
     </div>
 
-    <!-- 4. КАБИНЕТ -->
+    <!-- 5. КАБИНЕТ -->
     <div id="screen-account" class="screen">
         <div style="text-align: center;"><h1>Кабинет</h1></div>
         <div style="text-align: center;"><div class="subtitle">Ваша история</div></div>
@@ -328,7 +340,7 @@
         </div>
     </div>
 
-    <!-- 5. БОНУСЫ -->
+    <!-- 6. БОНУСЫ -->
     <div id="screen-bonus" class="screen">
         <div style="text-align: center;"><h1>Забота</h1></div>
         <div style="text-align: center;"><div class="subtitle">Бонусы и друзья</div></div>
