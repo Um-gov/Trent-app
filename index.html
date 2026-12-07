@@ -156,9 +156,11 @@
         .push-title { font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; font-weight: 700; font-size: 15px; margin-bottom: 2px; color: var(--text); }
         .push-desc { font-family: 'Mignon', serif; font-size: 18px; color: var(--text); }
 
-        /* Чат поддержки снизу */
-        .support-btn { position: fixed; bottom: 90px; right: 20px; width: 60px; height: 60px; background: #272727; color: #fff; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 28px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); cursor: pointer; z-index: 500; border: none;}
-        .support-btn:active { background: #000; }
+        /* Скрытая админка для сброса */
+        #admin-panel { display: none; background: #272727; color: white; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; padding: 20px; overflow-y: auto; }
+        .admin-card { background: #333; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        .admin-btn { background: #F8E27D; color: #000; padding: 10px; border-radius: 4px; border: none; font-weight: 700; width: 100%; font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; cursor: pointer; margin-bottom: 10px;}
+        .close-admin { position: absolute; top: 15px; right: 15px; background: none; border: none; color: white; font-size: 30px; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -176,6 +178,16 @@
         <div class="push-text">
             <div class="push-title">Trent Dental</div>
             <div class="push-desc">Напоминаем: завтра в 14:00 у вас гигиена.</div>
+        </div>
+    </div>
+
+    <!-- СКРЫТАЯ ПАНЕЛЬ ДЛЯ СБРОСА (5 кликов по логотипу) -->
+    <div id="admin-panel">
+        <button class="close-admin" onclick="closeAdmin()">×</button>
+        <h2 style="color: #F8E27D;">Сброс данных</h2>
+        <div class="admin-card">
+            <p style="font-size: 14px; margin-bottom: 15px;">Нажмите кнопку ниже, чтобы удалить все старые тестовые данные (Перв, Осмотр и т.д.) и начать с чистого листа.</p>
+            <button class="admin-btn" onclick="resetAllData()">Очистить ВСЁ</button>
         </div>
     </div>
 
@@ -197,25 +209,10 @@
         </div>
     </div>
 
-    <!-- ЧАТ ПОДДЕРЖКИ (ВЫЕЗЖАЮЩЕЕ ОКНО) -->
-    <button class="support-btn" onclick="openSupportChat()">💬</button>
-    
-    <div id="support-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 3000; justify-content: center; align-items: flex-end; padding: 20px;">
-        <div style="background: #fff; border-radius: 12px 12px 0 0; width: 100%; max-width: 500px; padding: 20px; position: relative;">
-            <button onclick="closeSupportChat()" style="position: absolute; top: 10px; right: 15px; font-size: 24px; background: none; border: none; cursor: pointer;">×</button>
-            <h3 style="font-family: 'PT Sans Narrow'; text-transform: uppercase; margin-bottom: 15px;">Чат поддержки</h3>
-            <div class="chat-box" id="patient-chat-box" style="background: #FAFAFA; border: 1px solid var(--border); border-radius: 8px; padding: 15px; height: 200px; overflow-y: auto; margin-bottom: 15px;">
-                <div style="text-align: center; color: var(--text-light); font-style: italic; font-family: 'Mignon';">Напишите нам, и мы ответим вам в Telegram или здесь.</div>
-            </div>
-            <input type="text" id="patient-chat-input" placeholder="Ваше сообщение" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; font-family: 'Mignon';">
-            <button class="btn" onclick="sendSupportMessage()">Отправить</button>
-        </div>
-    </div>
-
     <!-- 1. ГЛАВНАЯ -->
     <div id="screen-home" class="screen active">
         <div class="welcome-container">
-            <div class="logo-header"><img src="logo4.png" alt="Trent Logo" class="logo-img"></div>
+            <div class="logo-header" onclick="secretClick()"><img src="logo4.png" alt="Trent Logo" class="logo-img"></div>
             <div class="logo-desc">Dental Boutique</div>
             <div class="promo-banner"><span class="highlight">Дарим 10% скидки</span><br>на профессиональную гигиену</div>
             <div class="welcome-manifest">Рутина заботы о себе — это вдохновение. Вернуться в стоматологию? С радостью!</div>
@@ -257,7 +254,7 @@
         <div style="text-align: center;"><div class="subtitle">Индивидуальный подход</div></div>
         
         <div id="patient-plan-container">
-            <p style="text-align: center; color: var(--text-light); font-style: italic;">План лечения пока не назначен. Обратитесь к врачу.</p>
+            <p style="text-align: center; color: var(--text-light); font-style: italic;">Войдите по коду от врача, чтобы увидеть план лечения.</p>
         </div>
     </div>
 
@@ -269,16 +266,19 @@
         <div class="card">
             <div class="health-widget">
                 <div class="health-circle" id="health-circle"><div class="health-value" id="health-value">0%</div></div>
-                <div class="health-text"><h4>Здоровье зубов</h4><p id="health-desc">Требуется лечение.</p><span class="health-status" id="health-status">Уход</span></div>
+                <div class="health-text"><h4>Здоровье зубов</h4><p id="health-desc">Войдите в аккаунт.</p><span class="health-status" id="health-status">Уход</span></div>
             </div>
         </div>
 
-        <!-- АВТОРИЗАЦИЯ ПО ТЕЛЕФОНУ -->
+        <!-- ВХОД ПО КОДУ -->
         <div class="card">
-            <div style="font-family: 'PT Sans Narrow', sans-serif; font-size: 20px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px;">Вход по номеру телефона</div>
-            <p style="font-size: 14px; color: var(--text-light); margin-bottom: 10px;">Введите номер, который вы указывали при записи. Мы загрузим ваш план и историю.</p>
-            <input type="text" id="login-phone" placeholder="+7 (999) 123-45-67" style="margin-bottom: 10px;">
-            <button class="btn btn-yellow" onclick="loginByPhone()">Войти</button>
+            <div style="font-family: 'PT Sans Narrow', sans-serif; font-size: 20px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px;">Вход по коду от врача</div>
+            <p style="font-size: 14px; color: var(--text-light); margin-bottom: 10px;">Введите номер телефона и код доступа, который вам выдал врач в клинике.</p>
+            
+            <input type="tel" id="login-phone" placeholder="Номер телефона" style="margin-bottom: 10px;">
+            <input type="text" id="login-code" placeholder="Код доступа (например, 1234)" style="margin-bottom: 10px;">
+            
+            <button class="btn btn-yellow" onclick="loginByCode()">Войти</button>
         </div>
 
         <div class="card">
@@ -314,77 +314,12 @@
     </div>
 
     <script>
-        // Твои ключи
-        const BOT_TOKEN = '9020968443:AAFFatlSgaH21Unh7ZaIb4qE4Vm7tjhkj3o';
-        const CHAT_ID = '6314113716'; // ID твоего бота
         const SUPABASE_URL = 'https://whqjimlyaryldnjixzct.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_gG7bG7hVGJ4khMi-6bbx8Q_KbwEqHnU';
 
-        let currentHealth = parseInt(localStorage.getItem('trent_health')) || 25;
+        let currentHealth = parseInt(localStorage.getItem('trent_health')) || 0; // По умолчанию 0, пока не вошел
         let visits = JSON.parse(localStorage.getItem('trent_visits')) || [];
 
-        // --- СВЯЗЬ С SUPABASE (СИНХРОНИЗАЦИЯ С ВРАЧОМ) ---
-        async function fetchPatientData(phone) {
-            try {
-                // Запрос к таблице 'patients' в твоем Supabase
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/patients?phone=eq.${phone}&select=*`, {
-                    headers: {
-                        'apikey': SUPABASE_KEY,
-                        'Authorization': `Bearer ${SUPABASE_KEY}`
-                    }
-                });
-                
-                const data = await response.json();
-                
-                if (data && data.length > 0) {
-                    const patient = data[0];
-                    // Сохраняем данные локально, чтобы показать
-                    if (patient.plan_data) localStorage.setItem('trent_visits', JSON.stringify(patient.plan_data));
-                    if (patient.health) localStorage.setItem('trent_health', patient.health);
-                    
-                    visits = patient.plan_data || [];
-                    currentHealth = patient.health || 25;
-                    
-                    alert('Данные успешно загружены от врача!');
-                    renderHistory();
-                    renderTreatmentPlan();
-                    animateHealth();
-                    showScreen('plan', document.querySelectorAll('.nav-btn')[2]);
-                } else {
-                    alert('Пациент с таким номером не найден. Проверьте номер.');
-                }
-            } catch (e) {
-                console.error(e);
-                alert('Ошибка связи с базой данных. Проверьте настройки.');
-            }
-        }
-
-        // --- ОТПРАВКА СООБЩЕНИЯ В ПОДДЕРЖКУ (В TELEGRAM) ---
-        async function sendSupportMessage() {
-            const text = document.getElementById('patient-chat-input').value;
-            if(!text) return;
-            
-            const message = `💬 Сообщение в поддержку Trent:\n\n${text}\n\n(От пациента)`;
-            
-            try {
-                await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ chat_id: CHAT_ID, text: message })
-                });
-                
-                // Добавляем сообщение в чат
-                const chatBox = document.getElementById('patient-chat-box');
-                chatBox.innerHTML += `<div style="background: #F8E27D; padding: 10px; border-radius: 8px; margin-bottom: 10px; margin-left: auto; max-width: 80%;">${text}</div>`;
-                document.getElementById('patient-chat-input').value = '';
-                chatBox.scrollTop = chatBox.scrollHeight;
-                
-            } catch (e) {
-                alert('Ошибка отправки.');
-            }
-        }
-
-        // --- ЛОГИКА ПРИЛОЖЕНИЯ ---
         function animateHealth() {
             const circle = document.getElementById('health-circle');
             const valueText = document.getElementById('health-value');
@@ -414,18 +349,6 @@
             }, 3000); 
         });
 
-        async function saveData() {
-            const name = document.getElementById('name').value;
-            const phone = document.getElementById('phone').value;
-            if(!name || !phone) { alert('Заполните данные'); return; }
-            const messageText = `🦷 Новая запись!\n👤 Имя: ${name}\n📞 Телефон: ${phone}`;
-            try {
-                await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: CHAT_ID, text: messageText }) });
-                alert('Заявка отправлена!');
-                showScreen('home', document.querySelectorAll('.nav-btn')[0]);
-            } catch (e) { alert('Ошибка сети.'); }
-        }
-
         function showScreen(screenId, btn) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -436,27 +359,74 @@
             if(screenId === 'plan') { renderTreatmentPlan(); }
         }
 
-        function updateAnxiety() {
-            const val = document.getElementById('anxiety').value;
-            const status = document.getElementById('anxiety-status');
-            if (val == 1) status.innerText = "Полный покой";
-            if (val == 3) status.innerText = "Нервничаю";
-            if (val == 5) status.innerText = "Очень боюсь";
+        // ЛОГИКА ВХОДА ПО КОДУ ОТ ВРАЧА
+        async function loginByCode() {
+            const phone = document.getElementById('login-phone').value.replace(/\D/g, ''); // Только цифры
+            const code = document.getElementById('login-code').value;
+
+            if(!phone || !code) { alert('Введите телефон и код'); return; }
+
+            try {
+                // Ищем в базе Supabase пациента с таким телефоном и кодом
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/patients?phone=eq.${phone}&access_code=eq.${code}&select=*`, {
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_KEY}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data && data.length > 0) {
+                    const patient = data[0];
+                    
+                    // Загружаем данные, которые сохранил врач
+                    if (patient.plan_data) {
+                        visits = patient.plan_data;
+                        localStorage.setItem('trent_visits', JSON.stringify(visits));
+                    }
+                    if (patient.health) {
+                        currentHealth = patient.health;
+                        localStorage.setItem('trent_health', currentHealth);
+                    }
+
+                    alert('Добро пожаловать, ' + (patient.name || 'Пациент') + '! Данные загружены.');
+                    
+                    // Переходим на экран плана
+                    showScreen('plan', document.querySelectorAll('.nav-btn')[2]);
+                    renderHistory();
+                    renderTreatmentPlan();
+                    animateHealth();
+                    
+                } else {
+                    alert('Неверный код или номер телефона. Попросите врача выдать новый код.');
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Ошибка связи с базой данных.');
+            }
         }
 
-        // ВХОД ПО ТЕЛЕФОНУ (СИНХРОНИЗАЦИЯ)
-        function loginByPhone() {
-            const phone = document.getElementById('login-phone').value;
-            if (!phone) { alert('Введите номер'); return; }
-            
-            // Очищаем номер от всего, кроме цифр
-            const cleanPhone = phone.replace(/\D/g, '');
-            
-            // Вызываем функцию запроса из Supabase
-            fetchPatientData(cleanPhone);
+        // ОЧИСТКА СТАРЫХ ДАННЫХ
+        let clickCount = 0, clickTimer;
+        function secretClick() {
+            clickCount++; clearTimeout(clickTimer);
+            clickTimer = setTimeout(() => { clickCount = 0; }, 1000);
+            if (clickCount >= 5) { document.getElementById('admin-panel').style.display = 'block'; clickCount = 0; }
+        }
+        function closeAdmin() { document.getElementById('admin-panel').style.display = 'none'; }
+        
+        function resetAllData() {
+            if(confirm('Вы уверены, что хотите удалить ВСЕ старые данные? Это действие необратимо.')) {
+                localStorage.clear();
+                visits = [];
+                currentHealth = 0;
+                alert('Все данные очищены. Теперь вы можете войти с новым кодом.');
+                location.reload();
+            }
         }
 
-        // ОТОБРАЖЕНИЕ ИСТОРИИ
+        // ОСТАЛЬНЫЕ ФУНКЦИИ (История, План, Фото)
         function renderHistory() {
             const list = document.getElementById('history-list');
             list.innerHTML = '';
@@ -482,12 +452,11 @@
             });
         }
 
-        // ОТОБРАЖЕНИЕ ПЛАНА
         function renderTreatmentPlan() {
             const container = document.getElementById('patient-plan-container');
             
             if (visits.length === 0) {
-                container.innerHTML = '<p style="text-align: center; color: var(--text-light); font-style: italic;">План лечения пока не назначен.</p>';
+                container.innerHTML = '<p style="text-align: center; color: var(--text-light); font-style: italic;">Войдите по коду от врача, чтобы увидеть план лечения.</p>';
                 return; 
             }
 
@@ -578,10 +547,6 @@
         function closeToothModal() {
             document.getElementById('tooth-modal').style.display = 'none';
         }
-
-        // ЧАТ ПОДДЕРЖКИ
-        function openSupportChat() { document.getElementById('support-modal').style.display = 'flex'; }
-        function closeSupportChat() { document.getElementById('support-modal').style.display = 'none'; }
     </script>
 </body>
 </html>
