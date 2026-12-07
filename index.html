@@ -357,20 +357,19 @@
             if(screenId === 'plan') { renderTreatmentPlan(); }
         }
 
-        // === ИСПРАВЛЕННАЯ ЛОГИКА ВХОДА (ИЩЕТ ЛЮБУЮ ЗАПИСЬ ACCESS) ===
+        // === ИСПРАВЛЕННЫЙ ЗАПРОС К БАЗЕ ===
         async function loginByCode() {
-            let phone = document.getElementById('login-phone').value.replace(/\D/g, ''); // Очищаем от + и пробелов
+            let phone = document.getElementById('login-phone').value.replace(/\D/g, ''); 
 
             if(!phone) { alert('Введите телефон'); return; }
 
-            // Если номер начинается с 7, убираем первую цифру (так как в базе он без 7-ки)
             if(phone.length === 11 && phone.startsWith('7')) {
                 phone = phone.substring(1);
             }
 
             try {
-                // Ищем запись с kind='access' для этого номера (сам код в базе не хранится)
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${phone}&kind=eq.access&select=*`, {
+                // Ищем запись с kind='access' (в одинарных кавычках!)
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${phone}&kind=eq.'access'&select=*`, {
                     headers: {
                         'apikey': SUPABASE_KEY,
                         'Authorization': `Bearer ${SUPABASE_KEY}`
@@ -380,25 +379,21 @@
                 const data = await response.json();
                 
                 if (data && data.length > 0) {
-                    // Код верный (врач создал запись)!
-                    // Теперь ищем план для этого пациента
-                    const patientPlan = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${phone}&kind=eq.plan&select=*`, {
+                    // Код верный!
+                    const patientPlan = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${phone}&kind=eq.'plan'&select=*`, {
                         headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
                     });
                     
                     const planData = await patientPlan.json();
                     
                     if (planData && planData.length > 0) {
-                        // Берем последний план
                         const latestPlan = planData[planData.length - 1];
                         
-                        // Парсим JSON из поля value (если он там есть)
                         try {
                             const planObj = JSON.parse(latestPlan.value);
                             visits = [planObj]; 
                             currentHealth = planObj.health || 50; 
                         } catch(e) {
-                            // Если план не в JSON, создаем простой объект
                             visits = [{
                                 date: new Date().toISOString(),
                                 title: "План лечения",
@@ -427,7 +422,7 @@
                 }
             } catch (e) {
                 console.error(e);
-                alert('Ошибка связи с базой данных. Проверьте интернет.');
+                alert('Ошибка связи с базой данных.');
             }
         }
 
@@ -441,11 +436,11 @@
         function closeAdmin() { document.getElementById('admin-panel').style.display = 'none'; }
         
         function resetAllData() {
-            if(confirm('Вы уверены, что хотите удалить ВСЕ старые данные? Это действие необратимо.')) {
+            if(confirm('Вы уверены, что хотите удалить ВСЕ старые данные?')) {
                 localStorage.clear();
                 visits = [];
                 currentHealth = 0;
-                alert('Все данные очищены. Теперь вы можете войти с новым кодом.');
+                alert('Все данные очищены.');
                 location.reload();
             }
         }
