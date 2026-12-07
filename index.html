@@ -386,6 +386,34 @@
             };
         }
 
+        // === ЖИВОЙ ПЛАН: сверка с базой каждые 8 секунд ===
+        async function refreshPlanFromDb() {
+            const phone = localStorage.getItem('trent_phone');
+            if (!phone) return;
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${phone}&kind=eq.plan&order=created_at.desc&limit=1&select=*`, {
+                    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && data.length) {
+                    const planObj = normalizePlan(data[0].payload);
+                    visits = [planObj];
+                    currentHealth = planObj.health || 50;
+                    localStorage.setItem('trent_visits', JSON.stringify(visits));
+                    localStorage.setItem('trent_health', currentHealth);
+                } else {
+                    // врач удалил план — стираем у пациента тоже
+                    visits = [];
+                    currentHealth = 0;
+                    localStorage.removeItem('trent_visits');
+                    localStorage.removeItem('trent_health');
+                }
+                renderTreatmentPlan();
+                renderHistory();
+            } catch (e) { /* тихо ждём следующей проверки */ }
+        }
+
         // === ИСПРАВЛЕННАЯ ФУНКЦИЯ ВХОДА ===
         async function loginByCode() {
             let rawPhone = document.getElementById('login-phone').value;
@@ -417,6 +445,7 @@
 
                 // Проверяем КОД, а не только наличие записи
                 if (accessRow && storedCode === code) {
+                    localStorage.setItem('trent_phone', last10);
 
                     // Ищем план лечения для этого номера (последний по времени)
                     const patientPlan = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${last10}&kind=eq.plan&order=created_at.desc&limit=1&select=*`, {
@@ -606,6 +635,9 @@
         function closeToothModal() {
             document.getElementById('tooth-modal').style.display = 'none';
         }
+
+        setInterval(refreshPlanFromDb, 8000);
+        window.addEventListener('load', () => { refreshPlanFromDb(); });
     </script>
 </body>
 </html>
