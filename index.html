@@ -2,70 +2,109 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Trent — Пациент</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Georgia,'Times New Roman',serif;background:#fbf6ec;color:#1a1a1a}
-header{background:#111;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
-header h1{font-size:17px;letter-spacing:.5px}
-#who{font-size:12px;font-style:italic;color:#cfc4a8}
-nav{display:flex;background:#fff;border-bottom:1px solid #e5dcc8;padding:0 8px;position:sticky;top:0;z-index:5}
-nav button{flex:1;padding:14px 8px;border:none;background:none;font-family:inherit;font-weight:bold;letter-spacing:.5px;color:#9a8f76;cursor:pointer;border-bottom:3px solid transparent;text-transform:uppercase;font-size:12px}
-nav button.on{color:#111;border-bottom-color:#f2d06b}
-main{max-width:640px;margin:0 auto;padding:16px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Georgia,'Times New Roman',serif;background:#111;color:#1a1a1a;
+  display:flex;justify-content:center;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+#frame{width:100%;max-width:480px;min-height:100vh;background:#fbf6ec;display:flex;flex-direction:column;position:relative}
+
+/* ---------- ЭКРАН ВХОДА ---------- */
+#login{flex:1;display:flex;flex-direction:column;justify-content:center;padding:32px 28px;background:#111;min-height:100vh}
+.logo{width:84px;height:84px;border:1.5px solid #f2d06b;border-radius:50%;margin:0 auto 18px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:40px;color:#f2d06b;letter-spacing:2px;font-style:italic}
+#login h1{color:#fff;font-size:20px;letter-spacing:2px;text-align:center;font-weight:normal}
+#login .sub{color:#8a8272;font-size:12px;letter-spacing:3px;text-align:center;text-transform:uppercase;margin:6px 0 34px}
+label{display:block;font-size:10px;font-weight:bold;letter-spacing:2px;color:#cfc4a8;margin:16px 0 7px;text-transform:uppercase}
+#login input{width:100%;padding:15px 16px;border:1px solid #3a352a;border-radius:12px;font:inherit;font-size:17px;
+  background:#1c1a15;color:#fff;outline:none}
+#login input::placeholder{color:#5c554a}
+#login input:focus{border-color:#f2d06b}
+#login .act{width:100%;margin-top:26px;padding:16px;border:none;border-radius:12px;background:#f2d06b;color:#111;
+  font:inherit;font-weight:bold;letter-spacing:2px;cursor:pointer;text-transform:uppercase;font-size:14px}
+#login .status{margin-top:14px;font-size:13px;padding:10px 14px;border-radius:10px;background:#1e2b1e;color:#7ec98a;text-align:center}
+#login .status.err{background:#2e1a1a;color:#e08a8a}
+#login .foot{margin-top:auto;padding-top:30px;text-align:center}
+#login .foot a{color:#6b6353;font-size:12px;font-style:italic;text-decoration:none;border-bottom:1px dotted #4a4438;cursor:pointer}
+#more_login{margin-top:14px;display:none}
+#more_login input{margin-bottom:8px}
+#more_login button{width:100%;margin-top:8px;padding:13px;border:1px solid #3a352a;border-radius:10px;background:transparent;
+  color:#f2d06b;font:inherit;font-size:13px;cursor:pointer}
+
+/* ---------- ПРИЛОЖЕНИЕ ---------- */
+#app{flex:1;display:none;flex-direction:column;min-height:100vh}
+header{background:#111;color:#fff;padding:16px 20px;padding-top:calc(16px + env(safe-area-inset-top));
+  display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+header h1{font-size:17px;letter-spacing:1.5px;font-weight:normal}
+#who{font-size:11px;font-style:italic;color:#cfc4a8;text-align:right;max-width:45%}
+main{flex:1;padding:16px 16px 96px}
 section{display:none}
 section.on{display:block}
-.card{background:#fff;border:1px solid #eadfc6;border-radius:14px;padding:18px;margin-bottom:14px}
-h2{font-size:14px;letter-spacing:1px;margin-bottom:12px;text-transform:uppercase}
-label{display:block;font-size:11px;font-weight:bold;letter-spacing:1px;color:#6b6353;margin:12px 0 6px;text-transform:uppercase}
-input,textarea{width:100%;padding:12px;border:1px solid #d9cdae;border-radius:8px;font:inherit;background:#fdfbf5}
-button.act{width:100%;margin-top:14px;padding:14px;border:none;border-radius:10px;background:#111;color:#fff;font:inherit;font-weight:bold;letter-spacing:1px;cursor:pointer;text-transform:uppercase;font-size:13px}
-button.act.y{background:#f2d06b;color:#111}
-.status{margin-top:12px;font-size:14px;padding:10px;border-radius:8px;background:#eef7ee;color:#1c6b2f}
+.card{background:#fff;border:1px solid #eadfc6;border-radius:16px;padding:18px;margin-bottom:14px;
+  box-shadow:0 1px 3px rgba(0,0,0,.04)}
+h2{font-size:12px;letter-spacing:2px;margin-bottom:10px;text-transform:uppercase;color:#6b6353}
+.status{margin-top:12px;font-size:13px;padding:10px;border-radius:10px;background:#eef7ee;color:#1c6b2f}
 .status.err{background:#fdeeee;color:#a02020}
-.msg{padding:8px 12px;border-radius:12px;margin:6px 0;max-width:85%;font-size:14px;width:fit-content}
-.msg.patient{background:#f2e6c2;margin-left:auto}
-.msg.doctor{background:#ececec}
+.msg{padding:9px 14px;border-radius:16px;margin:6px 0;max-width:85%;font-size:14px;width:fit-content;word-break:break-word}
+.msg.patient{background:#f2d06b;margin-left:auto;border-bottom-right-radius:4px}
+.msg.doctor{background:#ececec;border-bottom-left-radius:4px}
 .muted{color:#8a8272;font-style:italic;font-size:13px;margin-top:8px}
-.planimg{width:100%;border-radius:10px;margin:10px 0;border:1px solid #eadfc6}
-.txt{white-space:pre-wrap;font-size:15px;line-height:1.5}
-.mini{padding:8px 12px;font-size:12px;border:1px solid #d9cdae;border-radius:8px;background:#fff;cursor:pointer;font-family:inherit;margin-top:8px}
-#viewer{position:fixed;inset:0;background:rgba(0,0,0,.93);display:none;flex-direction:column;z-index:50}
-#viewer.on{display:flex}
-#v_img{flex:1;width:100%;object-fit:contain;min-height:0}
-.vbar{display:flex;justify-content:space-between;align-items:center;padding:10px;gap:8px}
+.planimg{width:100%;border-radius:12px;margin:10px 0;border:1px solid #eadfc6;display:block}
+.txt{white-space:pre-wrap;font-size:15px;line-height:1.55}
+#ch_list{max-height:52vh;overflow-y:auto}
+#ch_input{width:100%;padding:14px;border:1px solid #d9cdae;border-radius:12px;font:inherit;font-size:16px;background:#fdfbf5;margin-top:10px;outline:none}
+#ch_input:focus{border-color:#f2d06b}
+.act{width:100%;margin-top:12px;padding:15px;border:none;border-radius:12px;background:#111;color:#fff;
+  font:inherit;font-weight:bold;letter-spacing:1.5px;cursor:pointer;text-transform:uppercase;font-size:13px}
+.act.y{background:#f2d06b;color:#111}
+.act.danger{background:#a02020}
+
+/* нижняя панель вкладок */
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
+  background:#fff;border-top:1px solid #e5dcc8;display:flex;z-index:10;
+  padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:10px 4px 12px;border:none;background:none;font-family:inherit;
+  color:#9a8f76;cursor:pointer;font-size:10px;letter-spacing:1px;text-transform:uppercase;
+  display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button .ic{font-size:20px;line-height:1}
+nav button.on{color:#111}
+nav button.on .ic{color:#f2b705}
+#upd{text-align:center}
 </style>
 </head>
 <body>
+<div id="frame">
 
 <div id="login">
-<header><h1>Trent Dental Boutique</h1><span></span></header>
-<main>
-<div class="card">
-<h2>Вход для пациента</h2>
+<div class="logo">T</div>
+<h1>Trent Dental Boutique</h1>
+<div class="sub">Пациент</div>
+
 <label>Телефон (10 цифр)</label>
 <input id="in_phone" placeholder="9991234567" inputmode="numeric">
 <label>Код от клиники</label>
 <input id="in_code" placeholder="6 цифр" inputmode="numeric">
 <label>Как к вам обращаться</label>
 <input id="in_name" placeholder="Анна">
+
 <button class="act" onclick="login()">Войти</button>
 <div id="in_status"></div>
-<p class="muted">Код выдаёт ваша клиника. Настройки подключения — на вкладке «Ещё» после входа или по ссылке ниже.</p>
-<button class="mini" style="width:100%;margin-top:10px;padding:10px;border:1px solid #d9cdae;border-radius:8px;background:#fff;font:inherit" onclick="showMoreFromLogin()">Настройки подключения</button>
-<div id="more_login" style="display:none"></div>
+
+<div class="foot">
+<a onclick="showMoreFromLogin()">Настройки подключения</a>
+<div id="more_login"></div>
 </div>
-</main>
 </div>
 
-<div id="app" style="display:none">
+<div id="app">
 <header><h1>Trent</h1><span id="who"></span></header>
-<nav>
-<button data-t="plan" class="on">План</button>
-<button data-t="chat">Чат</button>
-<button data-t="more">Ещё</button>
-</nav>
 <main>
 
 <section id="s-plan" class="on">
@@ -80,7 +119,6 @@ button.act.y{background:#f2d06b;color:#111}
 <div class="card">
 <h2>Визуальный план</h2>
 <div id="p_visual"><p class="muted">Пока пусто</p></div>
-<button class="mini" onclick="refreshAll()">↻ Обновить сейчас</button>
 </div>
 <p class="muted" id="upd">Обновляю...</p>
 </section>
@@ -88,11 +126,11 @@ button.act.y{background:#f2d06b;color:#111}
 <section id="s-chat">
 <div class="card">
 <h2>Чат с клиникой</h2>
-<div id="ch_list" style="max-height:50vh;overflow-y:auto"></div>
-<input id="ch_input" placeholder="Сообщение клинике..." style="margin-top:10px">
+<div id="ch_list"><p class="muted">Загрузка...</p></div>
+</div>
+<input id="ch_input" placeholder="Сообщение клинике...">
 <button class="act" onclick="sendChat()">Отправить</button>
 <div id="ch_status"></div>
-</div>
 </section>
 
 <section id="s-more">
@@ -100,25 +138,25 @@ button.act.y{background:#f2d06b;color:#111}
 <h2>Настройки подключения</h2>
 <div id="conn_state" class="status">Не проверялось</div>
 <label>Supabase Project URL</label>
-<input id="set_url" placeholder="https://xxxx.supabase.co">
+<input id="set_url" placeholder="https://xxxx.supabase.co" style="width:100%;padding:14px;border:1px solid #d9cdae;border-radius:12px;font:inherit;background:#fdfbf5">
 <label>Supabase anon key</label>
-<input id="set_key" placeholder="eyJ... или sb_publishable_...">
+<input id="set_key" placeholder="eyJ..." style="width:100%;padding:14px;border:1px solid #d9cdae;border-radius:12px;font:inherit;background:#fdfbf5">
 <button class="act" onclick="saveSettings()">Сохранить</button>
 <button class="act y" onclick="testConn()">Проверить связь</button>
 </div>
 <div class="card">
-<button class="act" style="background:#a02020" onclick="logout()">Выйти</button>
+<button class="act danger" onclick="logout()">Выйти</button>
 </div>
 </section>
 
 </main>
+<nav>
+<button data-t="plan" class="on"><span class="ic">☰</span>План</button>
+<button data-t="chat"><span class="ic">✉</span>Чат</button>
+<button data-t="more"><span class="ic">⚙</span>Ещё</button>
+</nav>
 </div>
 
-
-<div id="viewer">
-<div class="vbar"><button class="mini" onclick="closeViewer()">✕ Закрыть</button><span id="v_cnt" style="font-size:13px;color:#cfc4a8"></span><span style="width:90px"></span></div>
-<img id="v_img" alt="">
-<div class="vbar"><button class="mini" onclick="vPrev()">‹ Назад</button><button class="mini" onclick="vNext()">Вперёд ›</button></div>
 </div>
 
 <script>
@@ -153,14 +191,17 @@ async function login(){
   if(p.length!==10||!code){s.className='status err';s.textContent='Введите телефон (10 цифр) и код';return}
   s.className='status'; s.textContent='Проверяю код...';
   var rows=await sbQuery('phone=eq.'+p+'&kind=eq.access&order=created_at.desc&limit=1');
-  if(!rows){s.className='status err';s.textContent='Нет связи с базой. Проверьте настройки подключения (вкладка ниже)';return}
+  if(!rows){s.className='status err';s.textContent='Нет связи с базой. Проверьте настройки подключения (ссылка внизу)';return}
   var ok=rows.length&&rows[0].payload&&String(rows[0].payload.code)===code;
-  if(!ok){s.className='status err';s.textContent='Неверный код. Запросите новый код у клиники.';return}
+  if(!ok){s.className='status err';s.textContent='Неверный код. Запросите новый у клиники.';return}
   localStorage.setItem(LSK.phone,p);
   localStorage.setItem(LSK.name,n||'Пациент');
-  $('login').style.display='none'; $('app').style.display='block';
-  $('who').textContent=(n||'Пациент');
+  enterApp(n||'Пациент');
   refreshAll(); startPolling();
+}
+function enterApp(n){
+  $('login').style.display='none'; $('app').style.display='flex';
+  $('who').textContent=n;
 }
 
 /* вкладки */
@@ -169,13 +210,13 @@ document.querySelectorAll('#app nav button').forEach(function(b){
     document.querySelectorAll('#app nav button').forEach(function(x){x.classList.remove('on')});
     document.querySelectorAll('#app section').forEach(function(x){x.classList.remove('on')});
     b.classList.add('on'); $('s-'+b.dataset.t).classList.add('on');
+    window.scrollTo(0,0);
     if(b.dataset.t==='chat') refreshChat();
   };
 });
 
 /* план */
 var lastIds={};
-var planImgs=[];
 async function refreshAll(){
   var p=localStorage.getItem(LSK.phone); if(!p)return;
   var rows=await sbQuery('phone=eq.'+p+'&kind=in.(plan,plan_text,care)&order=created_at.desc&limit=30');
@@ -195,8 +236,7 @@ async function refreshAll(){
   render('p_text',byKind.plan_text,function(pl){return '<div class="txt">'+escapeHtml(pl.text||'')+'</div>'});
   render('p_visual',byKind.plan,function(pl){
     var h='';
-    planImgs=(pl.slides||[]).map(function(s){return s.src})||[];
-    planImgs.forEach(function(src,i){h+='<img class="planimg" src="'+src+'" onclick="openViewer('+i+')">'});
+    (pl.slides||[]).forEach(function(s){h+='<img class="planimg" src="'+s.src+'">'});
     return h||'<p class="muted">Пусто</p>';
   });
 }
@@ -248,9 +288,9 @@ function logout(){
 }
 function showMoreFromLogin(){
   var el=$('more_login');
-  if(el.style.display==='none'){
+  if(el.style.display==='none'||!el.style.display){
     el.style.display='block';
-    el.innerHTML='<label>Supabase Project URL</label><input id="m_url"><label>Supabase anon key</label><input id="m_key"><button class="act y" onclick="saveFromLogin()">Сохранить и проверить</button><div id="m_status"></div>';
+    el.innerHTML='<input id="m_url" placeholder="https://xxxx.supabase.co" style="width:100%;padding:13px;border:1px solid #3a352a;border-radius:10px;font:inherit;background:#1c1a15;color:#fff"><input id="m_key" placeholder="eyJ..." style="width:100%;padding:13px;border:1px solid #3a352a;border-radius:10px;font:inherit;background:#1c1a15;color:#fff"><button onclick="saveFromLogin()">Сохранить и проверить</button><div id="m_status"></div>';
     var c=sbCfg(); $('m_url').value=c.url; $('m_key').value=c.key;
   } else el.style.display='none';
 }
@@ -270,42 +310,9 @@ function startPolling(){
   setInterval(function(){refreshAll(); if(document.querySelector('#s-chat.on'))refreshChat();},8000);
 }
 
-/* полноэкранный просмотр фото плана */
-function openViewer(i){
-  if(!planImgs.length)return;
-  viewerIdx=i; updateViewer();
-  $('viewer').classList.add('on');
-}
-function updateViewer(){
-  if(!planImgs.length)return;
-  $('v_img').src=planImgs[viewerIdx];
-  $('v_cnt').textContent=(viewerIdx+1)+' / '+planImgs.length;
-}
-function closeViewer(){$('viewer').classList.remove('on');$('v_img').src='';}
-function vNext(){if(viewerIdx<planImgs.length-1){viewerIdx++;updateViewer();}}
-function vPrev(){if(viewerIdx>0){viewerIdx--;updateViewer();}}
-document.addEventListener('keydown',function(e){
-  if(!$('viewer').classList.contains('on'))return;
-  if(e.key==='ArrowRight')vNext();
-  if(e.key==='ArrowLeft')vPrev();
-  if(e.key==='Escape')closeViewer();
-});
-/* листание свайпом */
-(function(){
-  var x0=null;
-  document.addEventListener('touchstart',function(e){
-    if($('viewer').classList.contains('on')) x0=e.touches[0].clientX;
-  },{passive:true});
-  document.addEventListener('touchend',function(e){
-    if(x0===null||!$('viewer').classList.contains('on'))return;
-    var dx=e.changedTouches[0].clientX-x0; x0=null;
-    if(dx<-40)vNext(); else if(dx>40)vPrev();
-  },{passive:true});
-})();
-
 /* автологин */
 var ph=localStorage.getItem(LSK.phone);
-if(ph){$('login').style.display='none';$('app').style.display='block';$('who').textContent=localStorage.getItem(LSK.name)||'Пациент';fillSettings();refreshAll();startPolling();}
+if(ph){enterApp(localStorage.getItem(LSK.name)||'Пациент');fillSettings();refreshAll();startPolling();}
 else{fillSettings();}
 </script>
 </body>
