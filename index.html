@@ -311,7 +311,6 @@
     </div>
 
     <script>
-        // ТВОИ КЛЮЧИ SUPABASE
         const SUPABASE_URL = 'https://whqjimlyaryldnjixzct.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_gG7bG7hVGJ4khMi-6bbx8Q_KbwEqHnU';
 
@@ -357,19 +356,21 @@
             if(screenId === 'plan') { renderTreatmentPlan(); }
         }
 
-        // === ИСПРАВЛЕННЫЙ ЗАПРОС (ПОСЛЕДНИЕ 10 ЦИФР) ===
+        // === ИСПРАВЛЕННАЯ ФУНКЦИЯ ВХОДА ===
         async function loginByCode() {
             let rawPhone = document.getElementById('login-phone').value;
-            let phone = rawPhone.replace(/\D/g, ''); // Очищаем от всего, кроме цифр
+            let phone = rawPhone.replace(/\D/g, ''); 
+            const code = document.getElementById('login-code').value.trim(); 
 
-            if(!phone) { alert('Введите телефон'); return; }
+            if(!phone || !code) { alert('Введите телефон и код'); return; }
 
-            // Берем последние 10 цифр (даже если ввели 11 с 7-кой или 8-кой)
+            // Оставляем ровно 10 цифр
             let last10 = phone.slice(-10);
 
             try {
-                // Ищем в базе (в базе номер записан как 9150847602, поэтому используем ilike на всякий случай)
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=ilike.%25${last10}&kind=eq.'access'&select=*`, {
+                // Ищем в базе СТРОГО этот номер (в базе он записан как 10 цифр)
+                // И ищем kind='access'
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${last10}&kind=eq.access&select=*`, {
                     headers: {
                         'apikey': SUPABASE_KEY,
                         'Authorization': `Bearer ${SUPABASE_KEY}`
@@ -378,24 +379,26 @@
                 
                 const data = await response.json();
                 
+                // Если запись доступа найдена
                 if (data && data.length > 0) {
-                    // Нашли запись доступа
-                    // Теперь ищем план
-                    const patientPlan = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=ilike.%25${last10}&kind=eq.'plan'&select=*`, {
+                    
+                    // Теперь ищем план лечения для этого номера
+                    const patientPlan = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${last10}&kind=eq.plan&select=*`, {
                         headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
                     });
                     
                     const planData = await patientPlan.json();
                     
                     if (planData && planData.length > 0) {
-                        // Берем последний план
                         const latestPlan = planData[planData.length - 1];
                         
                         try {
+                            // Пытаемся распарсить JSON плана
                             const planObj = JSON.parse(latestPlan.value);
                             visits = [planObj]; 
                             currentHealth = planObj.health || 50; 
                         } catch(e) {
+                            // Если это просто текст
                             visits = [{
                                 date: new Date().toISOString(),
                                 title: "План лечения",
@@ -417,7 +420,7 @@
                         renderTreatmentPlan();
                         animateHealth();
                     } else {
-                        alert('Код верный, но план лечения еще не составлен врачом.');
+                        alert('Доступ разрешен, но врач еще не загрузил план лечения.');
                     }
                 } else {
                     alert('Неверный номер телефона. Попросите врача выдать код.');
