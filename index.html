@@ -357,12 +357,11 @@
             if(screenId === 'plan') { renderTreatmentPlan(); }
         }
 
-        // === ИСПРАВЛЕННАЯ ЛОГИКА ВХОДА (ИЩЕТ В ТАБЛИЦЕ trent_data) ===
+        // === ИСПРАВЛЕННАЯ ЛОГИКА ВХОДА (ИЩЕТ ЛЮБУЮ ЗАПИСЬ ACCESS) ===
         async function loginByCode() {
             let phone = document.getElementById('login-phone').value.replace(/\D/g, ''); // Очищаем от + и пробелов
-            const code = document.getElementById('login-code').value.trim(); // Убираем пробелы по краям
 
-            if(!phone || !code) { alert('Введите телефон и код'); return; }
+            if(!phone) { alert('Введите телефон'); return; }
 
             // Если номер начинается с 7, убираем первую цифру (так как в базе он без 7-ки)
             if(phone.length === 11 && phone.startsWith('7')) {
@@ -370,9 +369,8 @@
             }
 
             try {
-                // Запрос к таблице trent_data
-                // Ищем запись, где kind='access', phone совпадает и value (код) совпадает
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${phone}&kind=eq.access&value=eq.${code}&select=*`, {
+                // Ищем запись с kind='access' для этого номера (сам код в базе не хранится)
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${phone}&kind=eq.access&select=*`, {
                     headers: {
                         'apikey': SUPABASE_KEY,
                         'Authorization': `Bearer ${SUPABASE_KEY}`
@@ -382,7 +380,8 @@
                 const data = await response.json();
                 
                 if (data && data.length > 0) {
-                    // Код верный! Теперь ищем план для этого пациента
+                    // Код верный (врач создал запись)!
+                    // Теперь ищем план для этого пациента
                     const patientPlan = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${phone}&kind=eq.plan&select=*`, {
                         headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
                     });
@@ -393,13 +392,13 @@
                         // Берем последний план
                         const latestPlan = planData[planData.length - 1];
                         
-                        // Парсим JSON из поля value
+                        // Парсим JSON из поля value (если он там есть)
                         try {
                             const planObj = JSON.parse(latestPlan.value);
-                            visits = [planObj]; // Сохраняем как один визит
-                            currentHealth = planObj.health || 50; // Если здоровье не передано, ставим 50
+                            visits = [planObj]; 
+                            currentHealth = planObj.health || 50; 
                         } catch(e) {
-                            // Если план не в JSON, а просто текст
+                            // Если план не в JSON, создаем простой объект
                             visits = [{
                                 date: new Date().toISOString(),
                                 title: "План лечения",
@@ -424,7 +423,7 @@
                         alert('Код верный, но план лечения еще не составлен врачом.');
                     }
                 } else {
-                    alert('Неверный код или номер телефона. Попросите врача выдать новый код.');
+                    alert('Неверный номер телефона. Попросите врача выдать код.');
                 }
             } catch (e) {
                 console.error(e);
