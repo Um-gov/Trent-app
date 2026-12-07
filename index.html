@@ -142,15 +142,29 @@
         .modal-photo-box img { width: 100%; border-radius: 8px; border: 1px solid var(--border); height: 150px; object-fit: cover;}
         .modal-photo-label { font-family: 'PT Sans Narrow'; font-size: 12px; text-transform: uppercase; font-weight: 700; margin-top: 5px; color: var(--text-light);}
 
-        /* ЧАТ */
-        .chatbox { max-height: 420px; overflow-y: auto; background: #FAF6EC; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-        .msg { padding: 10px 14px; border-radius: 14px; margin: 8px 0; max-width: 80%; font-size: 18px; width: fit-content; line-height: 1.3; word-break: break-word; }
-        .msg.doctor { background: #F8E27D; margin-left: auto; border: 1px solid var(--border); }
-        .msg.patient { background: #FFFFFF; border: 1px solid var(--border); }
+        /* ПЛАВАЮЩАЯ КНОПКА ЧАТА */
+        #chat-fab { position: fixed; right: 18px; bottom: 92px; width: 58px; height: 58px; border-radius: 50%; background: var(--text); border: 2px solid var(--yellow); display: none; justify-content: center; align-items: center; z-index: 150; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.18); transition: transform 0.2s ease; }
+        #chat-fab:active { transform: scale(0.92); }
+        #chat-fab svg { width: 26px; height: 26px; fill: none; stroke: var(--yellow); stroke-width: 2; }
+
+        /* ВСПЛЫВАЮЩЕЕ ОКНО ЧАТА */
+        #chat-popup { position: fixed; left: 0; right: 0; bottom: 0; height: 58%; background: #FCFAED; border-radius: 20px 20px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,0.2); z-index: 250; display: none; flex-direction: column; transform: translateY(100%); transition: transform 0.35s ease; max-width: 500px; margin: 0 auto; }
+        #chat-popup.open { transform: translateY(0); }
+        .chat-popup-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 10px; border-bottom: 1px solid var(--border); }
+        .chat-popup-title { font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; }
+        .chat-popup-close { background: none; border: none; font-size: 26px; cursor: pointer; color: var(--text); padding: 0 4px; }
+        .chat-popup-list { flex: 1; overflow-y: auto; padding: 12px 14px; }
+        .chat-popup-inputrow { display: flex; gap: 10px; padding: 10px 14px 18px; background: #fff; border-top: 1px solid var(--border); border-radius: 0 0 20px 20px; }
+        .chat-popup-inputrow input { flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 17px; background: #F9F9F9; outline: none; font-family: 'Mignon', serif; }
+        .chat-popup-inputrow button { width: auto; padding: 0 20px; margin: 0; font-size: 14px; }
+
+        .msg { padding: 10px 14px; border-radius: 14px; margin: 8px 0; max-width: 80%; font-size: 17px; width: fit-content; line-height: 1.3; word-break: break-word; }
+        .msg.doctor { background: #FFFFFF; border: 1px solid var(--border); }
+        .msg.patient { background: #F8E27D; margin-left: auto; border: 1px solid var(--border); }
         .msg .when { display: block; font-size: 11px; color: var(--text-light); margin-top: 4px; font-family: 'PT Sans Narrow', sans-serif; }
 
         .nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0 20px 0; z-index: 100; }
-        .nav-btn { background: none; border: none; color: var(--text-light); font-family: 'PT Sans Narrow', sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 16.6%; transition: color 0.3s; letter-spacing: 0.5px;}
+        .nav-btn { background: none; border: none; color: var(--text-light); font-family: 'PT Sans Narrow', sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 20%; transition: color 0.3s; letter-spacing: 0.5px;}
         .nav-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: stroke 0.3s;}
         .nav-btn.active { color: var(--text); border-top: 2px solid var(--yellow); padding-top: 8px; margin-top: -10px;}
 
@@ -215,6 +229,26 @@
         </div>
     </div>
 
+    <!-- ПЛАВАЮЩАЯ КНОПКА ЧАТА -->
+    <div id="chat-fab" onclick="openChatPopup()">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+    </div>
+
+    <!-- ВСПЛЫВАЮЩИЙ ЧАТ -->
+    <div id="chat-popup">
+        <div class="chat-popup-head">
+            <span class="chat-popup-title">Связь с клиникой</span>
+            <button class="chat-popup-close" onclick="closeChatPopup()">×</button>
+        </div>
+        <div class="chat-popup-list" id="pat-chat-list">
+            <p style="text-align:center; color: var(--text-light); font-style: italic;">Войдите по коду, чтобы писать в чат</p>
+        </div>
+        <div class="chat-popup-inputrow">
+            <input type="text" id="pat-chat-input" placeholder="Ваше сообщение..." onkeydown="if(event.key==='Enter')sendChatPat();">
+            <button class="btn btn-yellow" onclick="sendChatPat()">Отправить</button>
+        </div>
+    </div>
+
     <!-- 1. ГЛАВНАЯ -->
     <div id="screen-home" class="screen active">
         <div class="welcome-container">
@@ -242,19 +276,7 @@
         </div>
     </div>
 
-    <!-- 3. МЕНЮ -->
-    <div id="screen-menu" class="screen">
-        <div style="text-align: center; margin-bottom: 20px;"><h1>Меню</h1></div>
-        <div style="text-align: center;"><div class="subtitle">Услуги и цены</div></div>
-        <div style="text-align: center;"><div class="menu-category">Терапия</div></div>
-        <div class="menu-item"><div class="menu-title">Профессиональная гигиена</div><div class="menu-price">15 000 ₽</div></div>
-        <div class="menu-item"><div class="menu-title">Лечение кариеса</div><div class="menu-price">от 15 000 ₽</div></div>
-        <div style="text-align: center;"><div class="menu-category">Ортопедия</div></div>
-        <div class="menu-item"><div class="menu-title">Винир</div><div class="menu-price">от 85 000 ₽</div></div>
-        <div class="menu-item"><div class="menu-title">Коронка</div><div class="menu-price">75 000 ₽</div></div>
-    </div>
-
-    <!-- 4. МОЙ ПЛАН ЛЕЧЕНИЯ -->
+    <!-- 3. МОЙ ПЛАН ЛЕЧЕНИЯ -->
     <div id="screen-plan" class="screen">
         <div style="text-align: center;"><h1>Мой план</h1></div>
         <div style="text-align: center;"><div class="subtitle">Индивидуальный подход</div></div>
@@ -264,20 +286,7 @@
         </div>
     </div>
 
-    <!-- 5. ЧАТ -->
-    <div id="screen-chat" class="screen">
-        <div style="text-align: center;"><h1>Чат</h1></div>
-        <div style="text-align: center;"><div class="subtitle">Связь с клиникой</div></div>
-        <div class="chatbox" id="pat-chat-list">
-            <p style="text-align:center; color: var(--text-light); font-style: italic;">Войдите по коду, чтобы писать в чат</p>
-        </div>
-        <div class="card">
-            <input type="text" id="pat-chat-input" placeholder="Ваше сообщение..." style="margin-bottom: 10px;">
-            <button class="btn btn-yellow" onclick="sendChatPat()">Отправить</button>
-        </div>
-    </div>
-
-    <!-- 6. КАБИНЕТ -->
+    <!-- 4. КАБИНЕТ -->
     <div id="screen-account" class="screen">
         <div style="text-align: center;"><h1>Кабинет</h1></div>
         <div style="text-align: center;"><div class="subtitle">Ваша история</div></div>
@@ -319,7 +328,7 @@
         </div>
     </div>
 
-    <!-- 7. БОНУСЫ -->
+    <!-- 5. БОНУСЫ -->
     <div id="screen-bonus" class="screen">
         <div style="text-align: center;"><h1>Забота</h1></div>
         <div style="text-align: center;"><div class="subtitle">Бонусы и друзья</div></div>
@@ -334,7 +343,6 @@
         <button class="nav-btn active" onclick="showScreen('home', this)"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg> Главная</button>
         <button class="nav-btn" onclick="showScreen('booking', this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> Запись</button>
         <button class="nav-btn" onclick="showScreen('plan', this)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> План</button>
-        <button class="nav-btn" onclick="showScreen('chat', this)"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg> Чат</button>
         <button class="nav-btn" onclick="showScreen('account', this)"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> Кабинет</button>
         <button class="nav-btn" onclick="showScreen('bonus', this)"><svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg> Бонусы</button>
     </div>
@@ -365,23 +373,40 @@
         function updateLoggedBadge() {
             const phone = localStorage.getItem('trent_phone');
             const badge = document.getElementById('logged-badge');
+            const fab = document.getElementById('chat-fab');
             if (phone) {
                 badge.style.display = 'flex';
                 document.getElementById('logged-name').innerText = 'Вы вошли: +7 ' + phone;
+                fab.style.display = 'flex';
             } else {
                 badge.style.display = 'none';
+                fab.style.display = 'none';
             }
         }
 
         // === ВЫХОД: стирает всё с телефона, возвращает на экран входа ===
         function logout() {
             if (!confirm('Выйти и стереть с этого телефона все данные плана?')) return;
+            closeChatPopup();
             localStorage.removeItem('trent_phone');
             localStorage.removeItem('trent_visits');
             localStorage.removeItem('trent_health');
             visits = [];
             currentHealth = 0;
             location.reload();
+        }
+
+        // === ВСПЛЫВАЮЩИЙ ЧАТ: открыть / закрыть ===
+        function openChatPopup() {
+            const popup = document.getElementById('chat-popup');
+            popup.style.display = 'flex';
+            requestAnimationFrame(() => popup.classList.add('open'));
+            refreshChatPat();
+        }
+        function closeChatPopup() {
+            const popup = document.getElementById('chat-popup');
+            popup.classList.remove('open');
+            setTimeout(() => { popup.style.display = 'none'; }, 350);
         }
 
         window.addEventListener('load', () => {
@@ -406,7 +431,6 @@
             window.scrollTo(0, 0);
             if(screenId === 'account') { updateLoggedBadge(); animateHealth(); renderHistory(); }
             if(screenId === 'plan') { renderTreatmentPlan(); }
-            if(screenId === 'chat') { refreshChatPat(); }
         }
 
         // === НОРМАЛИЗАЦИЯ ПЛАНА (поддержка обоих форматов врача) ===
