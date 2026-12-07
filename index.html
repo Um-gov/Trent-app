@@ -156,7 +156,6 @@
         .push-title { font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; font-weight: 700; font-size: 15px; margin-bottom: 2px; color: var(--text); }
         .push-desc { font-family: 'Mignon', serif; font-size: 18px; color: var(--text); }
 
-        /* Скрытая админка для сброса */
         #admin-panel { display: none; background: #272727; color: white; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; padding: 20px; overflow-y: auto; }
         .admin-card { background: #333; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
         .admin-btn { background: #F8E27D; color: #000; padding: 10px; border-radius: 4px; border: none; font-weight: 700; width: 100%; font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; cursor: pointer; margin-bottom: 10px;}
@@ -181,17 +180,15 @@
         </div>
     </div>
 
-    <!-- СКРЫТАЯ ПАНЕЛЬ ДЛЯ СБРОСА (5 кликов по логотипу) -->
     <div id="admin-panel">
         <button class="close-admin" onclick="closeAdmin()">×</button>
         <h2 style="color: #F8E27D;">Сброс данных</h2>
         <div class="admin-card">
-            <p style="font-size: 14px; margin-bottom: 15px;">Нажмите кнопку ниже, чтобы удалить все старые тестовые данные (Перв, Осмотр и т.д.) и начать с чистого листа.</p>
+            <p style="font-size: 14px; margin-bottom: 15px;">Нажмите кнопку ниже, чтобы удалить все старые тестовые данные и начать с чистого листа.</p>
             <button class="admin-btn" onclick="resetAllData()">Очистить ВСЁ</button>
         </div>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ ФОТО ЗУБА -->
     <div id="tooth-modal">
         <div class="tooth-modal-content">
             <button class="close-modal" onclick="closeToothModal()">×</button>
@@ -314,10 +311,11 @@
     </div>
 
     <script>
+        // ТВОИ КЛЮЧИ SUPABASE
         const SUPABASE_URL = 'https://whqjimlyaryldnjixzct.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_gG7bG7hVGJ4khMi-6bbx8Q_KbwEqHnU';
 
-        let currentHealth = parseInt(localStorage.getItem('trent_health')) || 0; // По умолчанию 0, пока не вошел
+        let currentHealth = parseInt(localStorage.getItem('trent_health')) || 0;
         let visits = JSON.parse(localStorage.getItem('trent_visits')) || [];
 
         function animateHealth() {
@@ -359,16 +357,22 @@
             if(screenId === 'plan') { renderTreatmentPlan(); }
         }
 
-        // ЛОГИКА ВХОДА ПО КОДУ ОТ ВРАЧА
+        // === ИСПРАВЛЕННАЯ ЛОГИКА ВХОДА (ИЩЕТ В ТАБЛИЦЕ trent_data) ===
         async function loginByCode() {
-            const phone = document.getElementById('login-phone').value.replace(/\D/g, ''); // Только цифры
-            const code = document.getElementById('login-code').value;
+            let phone = document.getElementById('login-phone').value.replace(/\D/g, ''); // Очищаем от + и пробелов
+            const code = document.getElementById('login-code').value.trim(); // Убираем пробелы по краям
 
             if(!phone || !code) { alert('Введите телефон и код'); return; }
 
+            // Если номер начинается с 7, убираем первую цифру (так как в базе он без 7-ки)
+            if(phone.length === 11 && phone.startsWith('7')) {
+                phone = phone.substring(1);
+            }
+
             try {
-                // Ищем в базе Supabase пациента с таким телефоном и кодом
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/patients?phone=eq.${phone}&access_code=eq.${code}&select=*`, {
+                // Запрос к таблице trent_data
+                // Ищем запись, где kind='access', phone совпадает и value (код) совпадает
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${phone}&kind=eq.access&value=eq.${code}&select=*`, {
                     headers: {
                         'apikey': SUPABASE_KEY,
                         'Authorization': `Bearer ${SUPABASE_KEY}`
@@ -378,36 +382,57 @@
                 const data = await response.json();
                 
                 if (data && data.length > 0) {
-                    const patient = data[0];
+                    // Код верный! Теперь ищем план для этого пациента
+                    const patientPlan = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${phone}&kind=eq.plan&select=*`, {
+                        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+                    });
                     
-                    // Загружаем данные, которые сохранил врач
-                    if (patient.plan_data) {
-                        visits = patient.plan_data;
+                    const planData = await patientPlan.json();
+                    
+                    if (planData && planData.length > 0) {
+                        // Берем последний план
+                        const latestPlan = planData[planData.length - 1];
+                        
+                        // Парсим JSON из поля value
+                        try {
+                            const planObj = JSON.parse(latestPlan.value);
+                            visits = [planObj]; // Сохраняем как один визит
+                            currentHealth = planObj.health || 50; // Если здоровье не передано, ставим 50
+                        } catch(e) {
+                            // Если план не в JSON, а просто текст
+                            visits = [{
+                                date: new Date().toISOString(),
+                                title: "План лечения",
+                                desc: latestPlan.value,
+                                teeth: "",
+                                items: "",
+                                total: "",
+                                before: "",
+                                after: ""
+                            }];
+                        }
+                        
                         localStorage.setItem('trent_visits', JSON.stringify(visits));
-                    }
-                    if (patient.health) {
-                        currentHealth = patient.health;
                         localStorage.setItem('trent_health', currentHealth);
+                        
+                        alert('Добро пожаловать! Данные загружены.');
+                        showScreen('plan', document.querySelectorAll('.nav-btn')[2]);
+                        renderHistory();
+                        renderTreatmentPlan();
+                        animateHealth();
+                    } else {
+                        alert('Код верный, но план лечения еще не составлен врачом.');
                     }
-
-                    alert('Добро пожаловать, ' + (patient.name || 'Пациент') + '! Данные загружены.');
-                    
-                    // Переходим на экран плана
-                    showScreen('plan', document.querySelectorAll('.nav-btn')[2]);
-                    renderHistory();
-                    renderTreatmentPlan();
-                    animateHealth();
-                    
                 } else {
                     alert('Неверный код или номер телефона. Попросите врача выдать новый код.');
                 }
             } catch (e) {
                 console.error(e);
-                alert('Ошибка связи с базой данных.');
+                alert('Ошибка связи с базой данных. Проверьте интернет.');
             }
         }
 
-        // ОЧИСТКА СТАРЫХ ДАННЫХ
+        // Сброс данных
         let clickCount = 0, clickTimer;
         function secretClick() {
             clickCount++; clearTimeout(clickTimer);
@@ -426,7 +451,7 @@
             }
         }
 
-        // ОСТАЛЬНЫЕ ФУНКЦИИ (История, План, Фото)
+        // Отображение истории и плана
         function renderHistory() {
             const list = document.getElementById('history-list');
             list.innerHTML = '';
