@@ -56,6 +56,7 @@
         label { font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; display: block; font-size: 14px; color: var(--text); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
         input, select, textarea { width: 100%; padding: 15px; border: 1px solid var(--border); border-radius: 8px; font-size: 18px; background: #F9F9F9; outline: none; font-family: 'Mignon', serif; transition: all 0.4s ease; color: var(--text); }
         input:focus, select:focus, textarea:focus { border-color: var(--text); background: #fff; }
+        textarea { min-height: 90px; resize: vertical; }
 
         .btn { width: 100%; padding: 16px; background: var(--text); color: white; border: none; border-radius: 8px; font-family: 'PT Sans Narrow', sans-serif; font-size: 18px; font-weight: 700; text-transform: uppercase; cursor: pointer; transition: all 0.3s ease; margin-top: 10px; letter-spacing: 1px; }
         .btn:active { transform: scale(0.98); opacity: 0.9; }
@@ -84,7 +85,7 @@
         .menu-price { font-family: 'Mignon', serif; font-size: 22px; font-style: italic; }
 
         .health-widget { display: flex; align-items: center; justify-content: space-between; }
-        .health-circle { position: relative; width: 90px; height: 90px; border-radius: 50%; background: conic-gradient(var(--gold) 0%, var(--gold) 0%, #EBE8DC 0%, #EBE8DC 100%); display: flex; justify-content: center; align-items: center; transition: background 1.5s ease-in-out; }
+        .health-circle { position: relative; width: 90px; height: 90px; border-radius: 50%; background: conic-gradient(var(--gold) 0%, var(--gold) 0%, #EBE8DC 0%, #EBE8DC 100%); display: flex; justify-content: center; align-items: center; transition: background 1.5s ease-in-out; flex-shrink: 0; }
         .health-circle::before { content: ""; position: absolute; width: 74px; height: 74px; background: var(--card); border-radius: 50%; }
         .health-value { position: relative; font-family: 'Mignon', serif; font-size: 28px; font-weight: 600; color: var(--text); }
         .health-text { flex: 1; padding-left: 20px; }
@@ -110,6 +111,14 @@
         .plan-photo-box img { width: 100%; border-radius: 4px; object-fit: cover; height: 120px;}
         .plan-photo-label { font-family: 'PT Sans Narrow'; font-size: 11px; color: var(--text-light); text-transform: uppercase; margin-top: 5px; display: block; font-weight: bold;}
 
+        /* КАРУСЕЛЬ ДО/ПОСЛЕ */
+        .carousel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin-bottom: 12px; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+        .carousel::-webkit-scrollbar { display: none; }
+        .c-item { flex: 0 0 80%; scroll-snap-align: center; }
+        .c-item img { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: block; }
+        .c-item .cap { display: block; font-family: 'PT Sans Narrow', sans-serif; font-size: 12px; text-transform: uppercase; color: var(--text-light); margin-top: 5px; text-align: center; font-weight: 700; }
+        .swipe-hint { text-align: center; font-size: 13px; color: var(--text-light); font-style: italic; margin-bottom: 5px; }
+
         .tooth-chart-container { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 15px; text-align: center; border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
         .tooth-chart-title { font-family: 'PT Sans Narrow'; font-size: 16px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px; color: var(--text); }
         .teeth-row { display: flex; justify-content: center; gap: 3px; margin-bottom: 15px; }
@@ -134,7 +143,7 @@
         .plan-total-price { font-family: 'Mignon'; font-size: 32px; font-weight: 700; font-style: italic; color: var(--text);}
 
         #tooth-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 3000; display: none; justify-content: center; align-items: center; padding: 20px; }
-        .tooth-modal-content { background: #fff; border-radius: 12px; padding: 20px; width: 100%; max-width: 400px; position: relative; }
+        .tooth-modal-content { background: #fff; border-radius: 12px; padding: 20px; width: 100%; max-width: 400px; position: relative; max-height: 85vh; overflow-y: auto; }
         .close-modal { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; background: none; border: none; color: #333;}
         .modal-title { font-family: 'PT Sans Narrow'; font-size: 20px; font-weight: 700; margin-bottom: 15px; text-transform: uppercase; color: var(--text); }
         .modal-photos { display: flex; gap: 10px; }
@@ -142,10 +151,18 @@
         .modal-photo-box img { width: 100%; border-radius: 8px; border: 1px solid var(--border); height: 150px; object-fit: cover;}
         .modal-photo-label { font-family: 'PT Sans Narrow'; font-size: 12px; text-transform: uppercase; font-weight: 700; margin-top: 5px; color: var(--text-light);}
 
-        /* ПЛАВАЮЩАЯ КНОПКА ЧАТА — белая с жёлтой обводкой */
+        /* СЕКЦИОННЫЕ ЗАГОЛОВКИ И НОВЫЕ БЛОКИ */
+        .sec-title { font-family: 'PT Sans Narrow', sans-serif; font-size: 20px; font-weight: 700; text-transform: uppercase; margin-bottom: 12px; }
+        .doc-signed { display: inline-block; padding: 4px 10px; background: #E8F5E9; color: #2E7D32; font-family: 'PT Sans Narrow', sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; border-radius: 4px; }
+        .stars { display: flex; gap: 10px; justify-content: center; margin: 8px 0 6px 0; }
+        .stars span { font-size: 36px; color: #D9D2BE; cursor: pointer; transition: color 0.2s; }
+        .stars span.on { color: var(--gold); }
+
+        /* ПЛАВАЮЩАЯ КНОПКА ЧАТА + БЕЙДЖ */
         #chat-fab { position: fixed; right: 18px; bottom: 92px; width: 58px; height: 58px; border-radius: 50%; background: #FFFFFF; border: 2px solid var(--yellow); display: none; justify-content: center; align-items: center; z-index: 150; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.12); transition: transform 0.2s ease; }
         #chat-fab:active { transform: scale(0.92); }
         #chat-fab svg { width: 26px; height: 26px; fill: none; stroke: var(--text); stroke-width: 2; }
+        #chat-badge { position: absolute; top: -5px; right: -3px; background: var(--red); color: #fff; border: 2px solid #fff; border-radius: 12px; min-width: 22px; height: 22px; font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 13px; display: none; align-items: center; justify-content: center; padding: 0 5px; }
 
         /* ВСПЛЫВАЮЩЕЕ ОКНО ЧАТА */
         #chat-popup { position: fixed; left: 0; right: 0; bottom: 0; height: 58%; background: #FCFAED; border-radius: 20px 20px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,0.2); z-index: 250; display: none; flex-direction: column; transform: translateY(100%); transition: transform 0.35s ease; max-width: 500px; margin: 0 auto; }
@@ -199,7 +216,7 @@
         <div class="push-icon">T</div>
         <div class="push-text">
             <div class="push-title">Trent Dental</div>
-            <div class="push-desc">Напоминаем: завтра в 14:00 у вас гигиена.</div>
+            <div class="push-desc">Рады видеть вас снова!</div>
         </div>
     </div>
 
@@ -226,12 +243,14 @@
                     <div class="modal-photo-label">После лечения</div>
                 </div>
             </div>
+            <div id="modal-tooth-history" style="margin-top: 15px;"></div>
         </div>
     </div>
 
-    <!-- ПЛАВАЮЩАЯ КНОПКА ЧАТА -->
+    <!-- ПЛАВАЮЩАЯ КНОПКА ЧАТА С БЕЙДЖЕМ -->
     <div id="chat-fab" onclick="openChatPopup()">
         <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <span id="chat-badge">0</span>
     </div>
 
     <!-- ВСПЛЫВАЮЩИЙ ЧАТ -->
@@ -252,8 +271,8 @@
     <!-- 1. ГЛАВНАЯ -->
     <div id="screen-home" class="screen active">
         <div class="welcome-container">
-            <div class="logo-header" onclick="secretClick()"><img src="logo4.png" alt="Trent Logo" class="logo-img"></div>
-            <div class="logo-desc">Dental Boutique</div>
+            <div class="logo-header" onclick="secretClick()"><img src="logo4.png" alt="Logo" class="logo-img"></div>
+            <div class="logo-desc" id="logo-desc">Dental Boutique</div>
             <div class="promo-banner"><span class="highlight">Дарим 10% скидки</span><br>на профессиональную гигиену</div>
             <div class="welcome-manifest">Рутина заботы о себе — это вдохновение. Вернуться в стоматологию? С радостью!</div>
             <button class="btn btn-yellow" onclick="showScreen('booking', document.querySelectorAll('.nav-btn')[1])">Записаться на прием</button>
@@ -280,19 +299,13 @@
     <div id="screen-menu" class="screen">
         <div style="text-align: center; margin-bottom: 20px;"><h1>Меню</h1></div>
         <div style="text-align: center;"><div class="subtitle">Услуги и цены</div></div>
-        <div style="text-align: center;"><div class="menu-category">Терапия</div></div>
-        <div class="menu-item"><div class="menu-title">Профессиональная гигиена</div><div class="menu-price">15 000 ₽</div></div>
-        <div class="menu-item"><div class="menu-title">Лечение кариеса</div><div class="menu-price">от 15 000 ₽</div></div>
-        <div style="text-align: center;"><div class="menu-category">Ортопедия</div></div>
-        <div class="menu-item"><div class="menu-title">Винир</div><div class="menu-price">от 85 000 ₽</div></div>
-        <div class="menu-item"><div class="menu-title">Коронка</div><div class="menu-price">75 000 ₽</div></div>
+        <div id="menu-container"></div>
     </div>
 
     <!-- 4. МОЙ ПЛАН ЛЕЧЕНИЯ -->
     <div id="screen-plan" class="screen">
         <div style="text-align: center;"><h1>Мой план</h1></div>
         <div style="text-align: center;"><div class="subtitle">Индивидуальный подход</div></div>
-
         <div id="patient-plan-container">
             <p style="text-align: center; color: var(--text-light); font-style: italic;">Войдите по коду от врача, чтобы увидеть план лечения.</p>
         </div>
@@ -303,10 +316,17 @@
         <div style="text-align: center;"><h1>Кабинет</h1></div>
         <div style="text-align: center;"><div class="subtitle">Ваша история</div></div>
 
-        <!-- ПОЛОСА ВХОДА / ВЫХОДА -->
         <div id="logged-badge" class="logged-badge" style="display:none;">
             <span class="logged-name" id="logged-name">Вы вошли</span>
             <button class="logout-link" onclick="logout()">Выйти</button>
+        </div>
+
+        <!-- НАПОМИНАНИЕ О ПРИЁМЕ -->
+        <div class="card" id="appt-card" style="display:none;">
+            <div class="health-widget">
+                <div class="health-circle" id="appt-circle" style="background: conic-gradient(var(--yellow) 0%, var(--yellow) 100%, #EBE8DC 100%);"><div class="health-value" style="font-size: 34px;">✓</div></div>
+                <div class="health-text"><h4 id="appt-title">Ближайший приём</h4><p id="appt-desc"></p><span class="health-status" id="appt-status">В планах</span></div>
+            </div>
         </div>
 
         <div class="card">
@@ -316,7 +336,31 @@
             </div>
         </div>
 
-        <!-- ВХОД ПО КОДУ -->
+        <!-- КОШЕЛЁК -->
+        <div class="card" id="wallet-card" style="display:none;">
+            <div class="sec-title">Бонусный счёт</div>
+            <div style="text-align: center; padding: 5px 0 10px;">
+                <div style="font-size: 52px; color: var(--text); font-family: 'Mignon', serif; font-style: italic;" id="wallet-value">0 ₽</div>
+                <div style="color: var(--text-light); font-size: 12px; text-transform: uppercase; font-family: 'PT Sans Narrow'; font-weight: 700;">Доступно к оплате</div>
+            </div>
+            <div id="wallet-history"></div>
+        </div>
+
+        <!-- ПАМЯТКА ПОСЛЕ ПРИЁМА -->
+        <div class="card" id="care-card" style="display:none;">
+            <div class="sec-title">Памятка после приёма</div>
+            <div id="care-list"></div>
+        </div>
+
+        <!-- ОПРОС ПОСЛЕ ПРИЁМА -->
+        <div class="card" id="survey-card" style="display:none;"></div>
+
+        <!-- ДОКУМЕНТЫ -->
+        <div class="card" id="docs-card" style="display:none;">
+            <div class="sec-title">Документы</div>
+            <div id="docs-list"></div>
+        </div>
+
         <div class="card">
             <div style="font-family: 'PT Sans Narrow', sans-serif; font-size: 20px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px;">Вход по коду от врача</div>
             <p style="font-size: 14px; color: var(--text-light); margin-bottom: 10px;">Введите номер телефона и код доступа, который вам выдал врач в клинике.</p>
@@ -345,8 +389,9 @@
         <div style="text-align: center;"><h1>Забота</h1></div>
         <div style="text-align: center;"><div class="subtitle">Бонусы и друзья</div></div>
         <div class="card" style="text-align: center; padding: 15px;">
-            <div style="font-size: 64px; color: var(--text); font-family: 'Mignon', serif; font-style: italic;">1 500 ₽</div>
+            <div style="font-size: 64px; color: var(--text); font-family: 'Mignon', serif; font-style: italic;" id="bonus-balance">0 ₽</div>
             <div style="color: var(--text-light); font-size: 13px; text-transform: uppercase; margin-bottom: 15px; font-family: 'PT Sans Narrow'; font-weight: 700;">Доступно</div>
+            <p style="font-size: 15px; color: var(--text-light); font-style: italic;">Бонусы начисляет врач после визитов. Ими можно оплатить следующий приём.</p>
         </div>
     </div>
 
@@ -360,11 +405,34 @@
     </div>
 
     <script>
+        // ===== КОНФИГ КЛИНИКИ (городская версия) =====
+        // Для продажи решения под другой город меняете только этот блок и логотип.
+        const CONFIG = {
+            clinic: 'Trent Dental',
+            clinicFull: 'Dental Boutique',
+            doctor: 'Ваш лечащий врач',
+            menu: [
+                { cat: 'Терапия', items: [['Профессиональная гигиена', '15 000 ₽'], ['Лечение кариеса', 'от 15 000 ₽']] },
+                { cat: 'Ортопедия', items: [['Винир', 'от 85 000 ₽'], ['Коронка', '75 000 ₽']] }
+            ]
+        };
+
         const SUPABASE_URL = 'https://whqjimlyaryldnjixzct.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_gG7bG7hVGJ4khMi-6bbxBQ_KBwEqHnU';
 
         let currentHealth = parseInt(localStorage.getItem('trent_health')) || 0;
         let visits = JSON.parse(localStorage.getItem('trent_visits')) || [];
+
+        // Живые данные из базы
+        let careLatest = null;   // памятка «после приёма»
+        let appointment = null;  // ближайший приём
+        let walletRows = [];     // начисления и списания
+        let docRows = [];        // документы от врача
+        let signRows = [];       // подписи пациента
+        let toothRows = [];      // история по зубам
+        let surveyRows = [];     // отзывы пациента
+        let unreadCount = 0;
+        let surveyRating = 0;
 
         function animateHealth() {
             const circle = document.getElementById('health-circle');
@@ -386,30 +454,37 @@
             const phone = localStorage.getItem('trent_phone');
             const badge = document.getElementById('logged-badge');
             const fab = document.getElementById('chat-fab');
+            const bubble = document.getElementById('chat-badge');
             if (phone) {
                 badge.style.display = 'flex';
                 document.getElementById('logged-name').innerText = 'Вы вошли: +7 ' + phone;
                 fab.style.display = 'flex';
+                if (unreadCount > 0) { bubble.style.display = 'flex'; bubble.textContent = unreadCount > 9 ? '9+' : unreadCount; }
+                else bubble.style.display = 'none';
             } else {
                 badge.style.display = 'none';
                 fab.style.display = 'none';
+                bubble.style.display = 'none';
             }
         }
 
-        // === ВЫХОД: стирает всё с телефона, возвращает на экран входа ===
         function logout() {
             if (!confirm('Выйти и стереть с этого телефона все данные плана?')) return;
             closeChatPopup();
             localStorage.removeItem('trent_phone');
             localStorage.removeItem('trent_visits');
             localStorage.removeItem('trent_health');
-            visits = [];
-            currentHealth = 0;
+            localStorage.removeItem('trent_last_seen');
+            visits = []; currentHealth = 0; unreadCount = 0;
             location.reload();
         }
 
-        // === ВСПЛЫВАЮЩИЙ ЧАТ: открыть / закрыть ===
+        // === ЧАТ ===
         function openChatPopup() {
+            // открываем — значит всё прочитано: бейдж гаснет
+            localStorage.setItem('trent_last_seen', Date.now());
+            unreadCount = 0;
+            updateLoggedBadge();
             const popup = document.getElementById('chat-popup');
             popup.style.display = 'flex';
             requestAnimationFrame(() => popup.classList.add('open'));
@@ -424,33 +499,72 @@
         window.addEventListener('load', () => {
             setTimeout(() => {
                 document.getElementById('splash-screen').classList.add('hidden');
-                setTimeout(() => {
-                    document.getElementById('push').classList.add('show');
-                    setTimeout(() => { document.getElementById('push').classList.remove('show'); }, 5000);
-                }, 1000);
+                document.getElementById('logo-desc').innerText = CONFIG.clinicFull;
+                renderMenu();
                 updateLoggedBadge();
                 renderHistory();
                 renderTreatmentPlan();
                 animateHealth();
-            }, 3000); 
+                syncAll();
+                setTimeout(() => {
+                    document.getElementById('push').classList.add('show');
+                    setTimeout(() => { document.getElementById('push').classList.remove('show'); }, 5000);
+                }, 1000);
+            }, 3000);
         });
 
         function showScreen(screenId, btn) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             document.getElementById('screen-' + screenId).classList.add('active');
-            if(btn) btn.classList.add('active');
+            if (btn) btn.classList.add('active');
             window.scrollTo(0, 0);
-            if(screenId === 'account') { updateLoggedBadge(); animateHealth(); renderHistory(); }
-            if(screenId === 'plan') { renderTreatmentPlan(); }
+            if (screenId === 'account') { updateLoggedBadge(); animateHealth(); syncAll(); }
+            if (screenId === 'plan') { renderTreatmentPlan(); }
+            if (screenId === 'bonus') { renderWallet(); }
         }
 
-        // === НОРМАЛИЗАЦИЯ ПЛАНА (поддержка обоих форматов врача) ===
+        function renderMenu() {
+            const box = document.getElementById('menu-container');
+            let h = '';
+            CONFIG.menu.forEach(cat => {
+                h += `<div style="text-align: center;"><div class="menu-category">${escapeHtml(cat.cat)}</div></div>`;
+                cat.items.forEach(it => {
+                    h += `<div class="menu-item"><div class="menu-title">${escapeHtml(it[0])}</div><div class="menu-price">${escapeHtml(it[1])}</div></div>`;
+                });
+            });
+            box.innerHTML = h;
+        }
+
+        // === ЗАПИСЬ ===
+        function updateAnxiety() {
+            const labels = ['Полный покой', 'Лёгкое волнение', 'Немного нервничаю', 'Сильно волнуюсь', 'Очень боюсь'];
+            document.getElementById('anxiety-status').innerText = labels[document.getElementById('anxiety').value - 1];
+        }
+        async function saveData() {
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.replace(/\D/g, '').slice(-10);
+            const mood = document.getElementById('anxiety-status').innerText;
+            if (!name || phone.length !== 10) { alert('Укажите имя и телефон (10 цифр)'); return; }
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/trent_data`, {
+                    method: 'POST',
+                    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+                    body: JSON.stringify({ kind: 'booking', phone: phone, payload: { name: name, mood: mood, ts: Date.now() } })
+                });
+                if (res.ok) {
+                    alert('Спасибо, ' + name + '! Мы вам перезвоним. Скидка 10% закреплена за вами.');
+                    document.getElementById('name').value = ''; document.getElementById('phone').value = '';
+                } else alert('Не удалось отправить: ' + res.status);
+            } catch (e) { alert('Ошибка связи с базой'); }
+        }
+
+        // === НОРМАЛИЗАЦИЯ ПЛАНА ===
         function normalizePlan(raw) {
             let p = raw;
             if (typeof raw === 'string') {
                 try { p = JSON.parse(raw); }
-                catch(e) {
+                catch (e) {
                     return { date: new Date().toISOString(), title: 'План лечения', desc: raw, teeth: '', items: '', total: '', before: '', after: '', slides: [] };
                 }
             }
@@ -475,35 +589,213 @@
             };
         }
 
-        // === ЖИВОЙ ПЛАН: сверка с базой каждые 8 секунд ===
-        async function refreshPlanFromDb() {
+        // ===== SYNCALL: ОДИН ЗАПРОС — ВСЕ ДАННЫЕ ПАЦИЕНТА =====
+        async function syncAll() {
             const phone = localStorage.getItem('trent_phone');
             if (!phone) return;
+            let rows = null;
             try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${phone}&kind=eq.plan&order=created_at.desc&limit=1&select=*`, {
+                const r = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${phone}&order=created_at.desc&limit=500&select=*`, {
                     headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
                 });
-                if (!res.ok) return;
-                const data = await res.json();
-                if (data && data.length) {
-                    const planObj = normalizePlan(data[0].payload);
-                    visits = [planObj];
-                    currentHealth = planObj.health || 50;
-                    localStorage.setItem('trent_visits', JSON.stringify(visits));
-                    localStorage.setItem('trent_health', currentHealth);
-                } else {
-                    // врач удалил план — стираем у пациента тоже
-                    visits = [];
-                    currentHealth = 0;
-                    localStorage.removeItem('trent_visits');
-                    localStorage.removeItem('trent_health');
-                }
-                renderTreatmentPlan();
-                renderHistory();
-            } catch (e) { /* тихо ждём следующей проверки */ }
+                if (r.ok) rows = await r.json();
+            } catch (e) { return; }
+            if (!rows) return;
+
+            const byKind = k => rows.filter(x => x.kind === k);
+
+            // план
+            const planRow = byKind('plan')[0];
+            if (planRow) {
+                const planObj = normalizePlan(planRow.payload);
+                visits = [planObj];
+                currentHealth = planObj.health || 50;
+                localStorage.setItem('trent_visits', JSON.stringify(visits));
+                localStorage.setItem('trent_health', currentHealth);
+            } else {
+                visits = []; currentHealth = 0;
+                localStorage.removeItem('trent_visits');
+                localStorage.removeItem('trent_health');
+            }
+
+            // памятка
+            const careRow = byKind('care')[0];
+            careLatest = careRow ? { text: (careRow.payload || {}).text || '', at: careRow.created_at } : null;
+
+            // приём
+            const apptRow = byKind('appointment')[0];
+            appointment = apptRow ? (apptRow.payload || {}) : null;
+
+            walletRows = byKind('wallet');
+            docRows = byKind('docs');
+            signRows = byKind('docsign');
+            toothRows = byKind('tooth');
+            surveyRows = byKind('survey');
+
+            // непрочитанные сообщения врача
+            const chatRows = byKind('chat');
+            const lastSeen = parseInt(localStorage.getItem('trent_last_seen')) || 0;
+            unreadCount = chatRows.filter(r => {
+                const m = r.payload || {};
+                return m.from === 'doctor' && new Date(r.created_at).getTime() > lastSeen;
+            }).length;
+
+            // отрисовка
+            renderTreatmentPlan();
+            renderHistory();
+            renderCare();
+            renderAppointment();
+            renderWallet();
+            renderDocs();
+            renderSurvey();
+            updateLoggedBadge();
+            if (document.getElementById('screen-account').classList.contains('active')) animateHealth();
+            if (document.getElementById('chat-popup').classList.contains('open')) refreshChatPat();
         }
 
-        // === ЧАТ: чтение каждые 8 секунд ===
+        // === ПАМЯТКА ПОСЛЕ ПРИЁМА ===
+        function renderCare() {
+            const card = document.getElementById('care-card');
+            if (!localStorage.getItem('trent_phone') || !careLatest || !careLatest.text) { card.style.display = 'none'; return; }
+            card.style.display = 'block';
+            const when = careLatest.at ? new Date(careLatest.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : '';
+            document.getElementById('care-list').innerHTML =
+                `<div class="advice-item"><p>${escapeHtml(careLatest.text).replace(/\n/g, '<br>')}</p>${when ? `<span style="display:block; font-size:12px; color:var(--text-light); font-family:'PT Sans Narrow'; text-transform:uppercase; margin-top:6px;">Памятка от ${when}</span>` : ''}</div>`;
+        }
+
+        // === НАПОМИНАНИЕ О ПРИЁМЕ ===
+        function showPush(title, text, ms) {
+            const p = document.getElementById('push');
+            p.querySelector('.push-title').textContent = title;
+            p.querySelector('.push-desc').textContent = text;
+            p.classList.add('show');
+            setTimeout(() => p.classList.remove('show'), ms || 8000);
+        }
+        function renderAppointment() {
+            const card = document.getElementById('appt-card');
+            if (!appointment || !appointment.date) { card.style.display = 'none'; return; }
+            const d = new Date(appointment.date + 'T00:00:00');
+            if (isNaN(d)) { card.style.display = 'none'; return; }
+            card.style.display = 'block';
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const diff = Math.round((d - today) / 86400000);
+            const t = appointment.time ? (' в ' + appointment.time) : '';
+            const dateStr = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+            document.getElementById('appt-title').textContent = appointment.title || 'Приём в клинике';
+            const st = document.getElementById('appt-status');
+            if (diff > 1) {
+                document.getElementById('appt-desc').textContent = dateStr + t + ' — до приёма осталось ' + diff + ' дней.';
+                st.textContent = 'В планах'; st.style.background = '#E8F5E9'; st.style.color = '#2E7D32';
+            } else if (diff === 1) {
+                document.getElementById('appt-desc').textContent = 'Завтра' + t + '. Ждём вас!';
+                st.textContent = 'Завтра'; st.style.background = '#FFF8E1'; st.style.color = '#8D6E00';
+            } else if (diff === 0) {
+                document.getElementById('appt-desc').textContent = 'Сегодня' + t + '. До встречи в клинике!';
+                st.textContent = 'Сегодня'; st.style.background = '#D4AF37'; st.style.color = '#fff';
+                showPush(CONFIG.clinic, (appointment.title || 'Приём') + ' сегодня' + t + '. Ждём вас!');
+            } else {
+                document.getElementById('appt-desc').textContent = 'Приём состоялся ' + dateStr + '.';
+                st.textContent = 'Завершён'; st.style.background = '#F5F5F5'; st.style.color = '#757575';
+            }
+        }
+
+        // === КОШЕЛЁК ===
+        function fmt(n) { return String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+        function renderWallet() {
+            const card = document.getElementById('wallet-card');
+            const bonus = document.getElementById('bonus-balance');
+            const logged = !!localStorage.getItem('trent_phone');
+            if (!logged) { card.style.display = 'none'; bonus.textContent = '0 ₽'; return; }
+            let bal = 0;
+            walletRows.forEach(r => { bal += Number((r.payload || {}).delta) || 0; });
+            bonus.textContent = fmt(bal) + ' ₽';
+            if (!walletRows.length) { card.style.display = 'none'; return; }
+            card.style.display = 'block';
+            document.getElementById('wallet-value').textContent = (bal < 0 ? '− ' : '') + fmt(bal) + ' ₽';
+            document.getElementById('wallet-history').innerHTML = walletRows.slice(0, 5).map(r => {
+                const p = r.payload || {};
+                const d = Number(p.delta) || 0;
+                return `<div class="history-item"><div><b>${d >= 0 ? '+' : '−'} ${fmt(d)} ₽</b><br><span style="color: var(--text-light); font-size: 14px;">${escapeHtml(p.note || (d >= 0 ? 'Начисление' : 'Списание'))}</span></div><span style="color: var(--text-light); font-size: 12px;">${r.created_at ? new Date(r.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) : ''}</span></div>`;
+            }).join('');
+        }
+
+        // === ДОКУМЕНТЫ ===
+        function escapeJs(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+        function renderDocs() {
+            const card = document.getElementById('docs-card');
+            if (!localStorage.getItem('trent_phone') || !docRows.length) { card.style.display = 'none'; return; }
+            card.style.display = 'block';
+            document.getElementById('docs-list').innerHTML = docRows.slice(0, 5).map(d => {
+                const p = d.payload || {};
+                const sign = signRows.find(s => (s.payload || {}).doc_id === d.id);
+                let body = '';
+                if (p.text) body += `<p style="font-size: 14px; color: var(--text-light); margin: 5px 0 10px; white-space: pre-wrap;">${escapeHtml(p.text)}</p>`;
+                if (p.link) body += `<a href="${escapeHtml(p.link)}" target="_blank" style="font-size: 14px; color: var(--text);">Открыть документ</a>`;
+                const action = sign
+                    ? `<span class="doc-signed">✓ Подписано ${new Date(sign.created_at).toLocaleDateString('ru-RU')}</span>`
+                    : `<button class="btn btn-yellow" onclick="signDoc(${d.id}, '${escapeJs(p.title || 'Документ')}')">Ознакомлен(а), подписываю</button>`;
+                return `<div class="advice-item"><h4>${escapeHtml(p.title || 'Документ')}</h4>${body}${action}</div>`;
+            }).join('');
+        }
+        async function signDoc(id, title) {
+            const phone = localStorage.getItem('trent_phone');
+            if (!phone) { alert('Сначала войдите по коду'); return; }
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/trent_data`, {
+                    method: 'POST',
+                    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+                    body: JSON.stringify({ kind: 'docsign', phone: phone, payload: { doc_id: id, title: title, ts: Date.now() } })
+                });
+                if (res.ok) { alert('Документ подписан. Копия с датой уже у врача.'); syncAll(); }
+                else alert('Не удалось подписать: ' + res.status);
+            } catch (e) { alert('Ошибка связи с базой'); }
+        }
+
+        // === ОПРОС ПОСЛЕ ПРИЁМА ===
+        function renderSurvey() {
+            const card = document.getElementById('survey-card');
+            if (!localStorage.getItem('trent_phone')) { card.style.display = 'none'; return; }
+            const passed = appointment && appointment.date && (new Date(appointment.date + 'T23:59:59') < new Date());
+            if (!passed) { card.style.display = 'none'; return; }
+            const already = surveyRows.some(r => (r.payload || {}).appt === appointment.date);
+            if (already) {
+                if (card.dataset.state !== 'done') {
+                    card.dataset.state = 'done';
+                    card.innerHTML = '<div class="sec-title">Отзыв о приёме</div><p style="font-style: italic; color: var(--text-light);">Спасибо! Ваш отзыв уже у врача.</p>';
+                }
+                card.style.display = 'block';
+                return;
+            }
+            if (card.dataset.state === 'form') { card.style.display = 'block'; return; }
+            card.dataset.state = 'form';
+            const ds = new Date(appointment.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+            card.innerHTML = `<div class="sec-title">Как прошёл приём ${ds}?</div>
+                <div class="stars" id="survey-stars">${[1, 2, 3, 4, 5].map(i => `<span onclick="setStars(${i})">★</span>`).join('')}</div>
+                <div style="font-size: 13px; color: var(--text-light); margin: 0 0 10px;">Как вы себя чувствуете?</div>
+                <textarea id="survey-text" placeholder="Пара слов о визите — необязательно"></textarea>
+                <button class="btn" onclick="submitSurvey()">Отправить отзыв</button>`;
+            card.style.display = 'block';
+        }
+        function setStars(n) {
+            surveyRating = n;
+            document.querySelectorAll('#survey-stars span').forEach((s, i) => s.classList.toggle('on', i < n));
+        }
+        async function submitSurvey() {
+            if (!surveyRating) { alert('Поставьте оценку от 1 до 5'); return; }
+            const phone = localStorage.getItem('trent_phone');
+            const text = document.getElementById('survey-text').value.trim();
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/trent_data`, {
+                    method: 'POST',
+                    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+                    body: JSON.stringify({ kind: 'survey', phone: phone, payload: { stars: surveyRating, feel: text, appt: appointment.date, ts: Date.now() } })
+                });
+                if (res.ok) { alert('Спасибо! Отзыв отправлен врачу.'); syncAll(); }
+                else alert('Не удалось отправить: ' + res.status);
+            } catch (e) { alert('Ошибка связи с базой'); }
+        }
+
+        // === ЧАТ: ЧТЕНИЕ И ОТПРАВКА ===
         async function refreshChatPat() {
             const list = document.getElementById('pat-chat-list');
             const phone = localStorage.getItem('trent_phone');
@@ -530,7 +822,6 @@
                 list.scrollTop = list.scrollHeight;
             } catch (e) { /* тихо ждём следующей проверки */ }
         }
-
         async function sendChatPat() {
             const input = document.getElementById('pat-chat-input');
             const text = input.value.trim();
@@ -555,67 +846,26 @@
         // === ВХОД ПО КОДУ ===
         async function loginByCode() {
             let rawPhone = document.getElementById('login-phone').value;
-            let phone = rawPhone.replace(/\D/g, ''); 
-            const code = document.getElementById('login-code').value.trim(); 
-
-            if(!phone || !code) { alert('Введите телефон и код'); return; }
-
-            // Оставляем ровно 10 цифр
-            let last10 = phone.slice(-10);
+            let phone = rawPhone.replace(/\D/g, '').slice(-10);
+            const code = document.getElementById('login-code').value.trim();
+            if (!phone || !code) { alert('Введите телефон и код'); return; }
 
             try {
-                // Ищем ПОСЛЕДНЮЮ запись доступа (kind='access') строго для этого номера
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${last10}&kind=eq.access&order=created_at.desc&limit=1&select=*`, {
-                    headers: {
-                        'apikey': SUPABASE_KEY,
-                        'Authorization': `Bearer ${SUPABASE_KEY}`
-                    }
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${phone}&kind=eq.access&order=created_at.desc&limit=1&select=*`, {
+                    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
                 });
-
-                if (!response.ok) {
-                    alert('Ошибка связи с базой: ' + response.status);
-                    return;
-                }
-
+                if (!response.ok) { alert('Ошибка связи с базой: ' + response.status); return; }
                 const data = await response.json();
                 const accessRow = (data && data.length) ? data[0] : null;
                 const storedCode = accessRow ? String((accessRow.payload && accessRow.payload.code) || accessRow.code || '') : '';
 
-                // Проверяем КОД, а не только наличие записи
                 if (accessRow && storedCode === code) {
-                    localStorage.setItem('trent_phone', last10);
-
-                    // Ищем план лечения для этого номера (последний по времени)
-                    const patientPlan = await fetch(`${SUPABASE_URL}/rest/v1/trent_data?phone=eq.${last10}&kind=eq.plan&order=created_at.desc&limit=1&select=*`, {
-                        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
-                    });
-
-                    if (!patientPlan.ok) {
-                        alert('Ошибка загрузки плана: ' + patientPlan.status);
-                        return;
-                    }
-
-                    const planData = await patientPlan.json();
-
-                    if (planData && planData.length > 0) {
-                        const latestPlan = planData[0].payload;
-                        const planObj = normalizePlan(latestPlan);
-                        visits = [planObj]; 
-                        currentHealth = planObj.health || 50; 
-
-                        localStorage.setItem('trent_visits', JSON.stringify(visits));
-                        localStorage.setItem('trent_health', currentHealth);
-
-                        alert('Добро пожаловать! Данные загружены.');
-                        updateLoggedBadge();
-                        showScreen('plan', document.querySelectorAll('.nav-btn')[2]);
-                        renderHistory();
-                        renderTreatmentPlan();
-                        animateHealth();
-                    } else {
-                        alert('Доступ разрешен, но врач еще не загрузил план лечения.');
-                        updateLoggedBadge();
-                    }
+                    localStorage.setItem('trent_phone', phone);
+                    if (!localStorage.getItem('trent_last_seen')) localStorage.setItem('trent_last_seen', Date.now());
+                    await syncAll();
+                    alert('Добро пожаловать! Данные загружены.');
+                    updateLoggedBadge();
+                    showScreen('plan', document.querySelectorAll('.nav-btn')[2]);
                 } else if (accessRow) {
                     alert('Код не подходит. Проверьте код у врача.');
                 } else {
@@ -635,65 +885,66 @@
             if (clickCount >= 5) { document.getElementById('admin-panel').style.display = 'block'; clickCount = 0; }
         }
         function closeAdmin() { document.getElementById('admin-panel').style.display = 'none'; }
-
         function resetAllData() {
-            if(confirm('Вы уверены, что хотите удалить ВСЕ старые данные?')) {
+            if (confirm('Вы уверены, что хотите удалить ВСЕ старые данные?')) {
                 localStorage.clear();
-                visits = [];
-                currentHealth = 0;
+                visits = []; currentHealth = 0;
                 alert('Все данные очищены.');
                 location.reload();
             }
         }
 
-        // Отображение истории и плана
         function renderHistory() {
             const list = document.getElementById('history-list');
-            list.innerHTML = '';
-
             if (visits.length === 0) {
                 list.innerHTML = '<p style="text-align:center; color: var(--text-light); font-style: italic;">История пуста</p>';
                 return;
             }
-
             const sortedVisits = [...visits].sort((a, b) => new Date(b.date) - new Date(a.date));
-
+            list.innerHTML = '';
             sortedVisits.forEach(v => {
                 const dateStr = new Date(v.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
                 list.innerHTML += `
                     <div class="history-item">
                         <div>
                             <b>${dateStr}</b><br>
-                            <span style="color: var(--text-light); font-size: 14px;">${v.title}</span>
+                            <span style="color: var(--text-light); font-size: 14px;">${escapeHtml(v.title)}</span>
                         </div>
                         <button class="history-btn" onclick="showScreen('plan', document.querySelectorAll('.nav-btn')[2])">Смотреть</button>
-                    </div>
-                `;
+                    </div>`;
             });
         }
 
         function renderTreatmentPlan() {
             const container = document.getElementById('patient-plan-container');
-
             if (visits.length === 0) {
                 container.innerHTML = '<p style="text-align: center; color: var(--text-light); font-style: italic;">Войдите по коду от врача, чтобы увидеть план лечения.</p>';
-                return; 
+                return;
             }
 
             const plan = visits[visits.length - 1];
 
-            let html = `<div class="plan-header-card">
-                            <div class="plan-patient-name">${plan.desc || 'Комплексный план лечения'}</div>
-                            <div class="plan-desc">${plan.title}</div>`;
+            // карта истории зубов (от врача)
+            const toothMap = {};
+            toothRows.forEach(r => {
+                const p = r.payload || {};
+                const n = String(p.num || '');
+                if (n) toothMap[n] = { state: p.state || 'plan', note: p.note || '' };
+            });
 
-            // Слайды врача (если план прислал именно слайды — показываем их все)
+            let html = `<div class="plan-header-card">
+                            <div class="plan-patient-name">${escapeHtml(plan.desc || 'Комплексный план лечения')}</div>
+                            <div class="plan-desc">${escapeHtml(plan.title)}</div>`;
+
+            // карусель фото вместо сетки
             if (plan.slides && plan.slides.length) {
-                html += `<div class="plan-photos" style="flex-wrap: wrap;">`;
-                plan.slides.forEach(s => {
+                html += `<div class="carousel">` + plan.slides.map((s, i) => {
                     const src = (typeof s === 'string') ? s : (s.src || s.url || '');
-                    if (src) html += `<div class="plan-photo-box" style="min-width: 45%;"><img src="${src}"><span class="plan-photo-label">${(s && s.label) ? s.label : 'Слайд'}</span></div>`;
-                });
-                html += `</div>`;
+                    if (!src) return '';
+                    const cap = (s && s.label) ? s.label : 'Фото ' + (i + 1);
+                    return `<div class="c-item"><img src="${src}"><span class="cap">${escapeHtml(cap)}</span></div>`;
+                }).join('') + `</div>
+                <div class="swipe-hint">Результат — ${plan.slides.length} фото. Свайпните, чтобы посмотреть все.</div>`;
             } else if (plan.before || plan.after) {
                 html += `<div class="plan-photos">`;
                 if (plan.before) html += `<div class="plan-photo-box"><img src="${plan.before}"><span class="plan-photo-label">До</span></div>`;
@@ -709,21 +960,19 @@
             const teethArray = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28];
             const teethArray2 = [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
 
+            function stateOf(t) {
+                const tm = toothMap[String(t)];
+                if (tm) return tm.state === 'healed' ? 'healthy' : (tm.state === 'sick' ? 'sick' : 'plan');
+                if (plan.teeth && plan.teeth.includes(String(t))) return plan.status === 'healed' ? 'healthy' : 'plan';
+                return 'healthy';
+            }
+
             teethArray.forEach(t => {
-                let stateClass = 'healthy';
-                if (plan.teeth && plan.teeth.includes(t.toString())) {
-                    stateClass = plan.status === 'healed' ? 'healthy' : 'plan';
-                }
-                html += `<div class="tooth ${stateClass}" data-num="${t}" onclick="openToothModal(${t}, '${plan.before || ''}', '${plan.after || ''}')"></div>`;
+                html += `<div class="tooth ${stateOf(t)}" data-num="${t}" onclick="openToothModal(${t})"></div>`;
             });
             html += `</div><div class="teeth-row">`;
-
             teethArray2.forEach(t => {
-                let stateClass = 'healthy';
-                if (plan.teeth && plan.teeth.includes(t.toString())) {
-                    stateClass = plan.status === 'healed' ? 'healthy' : 'plan';
-                }
-                html += `<div class="tooth ${stateClass}" data-num="${t}" onclick="openToothModal(${t}, '${plan.before || ''}', '${plan.after || ''}')"></div>`;
+                html += `<div class="tooth ${stateOf(t)}" data-num="${t}" onclick="openToothModal(${t})"></div>`;
             });
 
             html += `</div>
@@ -737,19 +986,17 @@
             if (plan.items) {
                 html += `<div class="plan-list-card">
                             <div class="tooth-chart-title" style="text-align:left; margin-bottom:10px;">Этапы лечения</div>`;
-                const itemsArray = plan.items.split('\n');
-                itemsArray.forEach(item => {
-                    if(item.trim() !== "") {
-                        let name = item;
-                        let price = "";
+                plan.items.split('\n').forEach(item => {
+                    if (item.trim() !== '') {
+                        let name = item, price = '';
                         if (item.includes('-')) {
                             const parts = item.split('-');
                             name = parts[0].trim();
-                            price = parts[1].trim();
+                            price = parts.slice(1).join('-').trim();
                         }
                         html += `<div class="plan-item-row">
-                                    <span class="plan-item-name">${name}</span>
-                                    <span class="plan-item-price">${price}</span>
+                                    <span class="plan-item-name">${escapeHtml(name)}</span>
+                                    <span class="plan-item-price">${escapeHtml(price)}</span>
                                  </div>`;
                     }
                 });
@@ -759,26 +1006,40 @@
             if (plan.total) {
                 html += `<div class="plan-total-card">
                             <span class="plan-total-label">Итого:</span>
-                            <span class="plan-total-price">${plan.total} ₽</span>
+                            <span class="plan-total-price">${escapeHtml(plan.total)} ₽</span>
                          </div>`;
             }
 
             container.innerHTML = html;
         }
 
-        function openToothModal(num, before, after) {
+        function openToothModal(num) {
             document.getElementById('modal-tooth-title').innerText = 'Зуб ' + num;
-            document.getElementById('modal-img-before').src = before || 'https://via.placeholder.com/150?text=Нет+фото';
-            document.getElementById('modal-img-after').src = after || 'https://via.placeholder.com/150?text=Нет+фото';
+            const plan = visits[visits.length - 1] || {};
+            document.getElementById('modal-img-before').src = plan.before || 'https://via.placeholder.com/150?text=Нет+фото';
+            document.getElementById('modal-img-after').src = plan.after || 'https://via.placeholder.com/150?text=Нет+фото';
+
+            // мини-история по этому зубу
+            const label = { healed: 'Вылечен', plan: 'В плане', sick: 'Требует лечения' };
+            const entries = toothRows
+                .filter(r => String((r.payload || {}).num) === String(num))
+                .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+            const hist = document.getElementById('modal-tooth-history');
+            hist.innerHTML = entries.length
+                ? entries.map(r => {
+                    const p = r.payload || {};
+                    return `<div class="history-item"><div><b>${r.created_at ? new Date(r.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) : ''}</b><br><span style="color: var(--text-light); font-size: 14px;">${label[p.state] || ''}${p.note ? ' · ' + escapeHtml(p.note) : ''}</span></div></div>`;
+                }).join('')
+                : '<p style="text-align: center; color: var(--text-light); font-style: italic;">Истории по этому зубу пока нет</p>';
+
             document.getElementById('tooth-modal').style.display = 'flex';
         }
         function closeToothModal() {
             document.getElementById('tooth-modal').style.display = 'none';
         }
 
-        setInterval(refreshPlanFromDb, 8000);
-        setInterval(refreshChatPat, 8000);
-        window.addEventListener('load', () => { refreshPlanFromDb(); });
+        // Живая синхронизация каждые 8 секунд
+        setInterval(syncAll, 8000);
     </script>
 </body>
 </html>
