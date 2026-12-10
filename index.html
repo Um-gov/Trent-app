@@ -139,10 +139,11 @@
         .plan-item-name { font-family: 'PT Sans Narrow'; font-size: 16px; font-weight: 700; color: var(--text);}
         .plan-item-price { font-family: 'Mignon'; font-size: 18px; font-weight: 700; color: var(--gold); font-style: italic;}
 
-        .plan-total-card { background: var(--yellow); color: var(--text); border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border: 1px solid var(--border); }
+        /* ИТОГОВАЯ СУММА: ЧУТЬ МЕНЬШЕ (шрифт 24, компактные отступы) */
+        .plan-total-card { background: var(--yellow); color: var(--text); border-radius: 12px; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border: 1px solid var(--border); }
         .plan-scroll .plan-total-card { position: sticky; bottom: 0; left: 0; right: 0; margin-bottom: 0; z-index: 5; box-shadow: 0 -6px 20px rgba(0,0,0,0.08); }
-        .plan-total-label { font-family: 'PT Sans Narrow'; font-size: 16px; text-transform: uppercase; color: var(--text);}
-        .plan-total-price { font-family: 'Mignon'; font-size: 32px; font-weight: 700; font-style: italic; color: var(--text);}
+        .plan-total-label { font-family: 'PT Sans Narrow'; font-size: 15px; text-transform: uppercase; color: var(--text);}
+        .plan-total-price { font-family: 'Mignon'; font-size: 24px; font-weight: 700; font-style: italic; color: var(--text);}
 
         #tooth-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 3000; display: none; justify-content: center; align-items: center; padding: 20px; }
         .tooth-modal-content { background: #fff; border-radius: 12px; padding: 20px; width: 100%; max-width: 400px; position: relative; max-height: 85vh; overflow-y: auto; }
@@ -929,7 +930,7 @@
 
         // ===== РЕНДЕР ПЛАНА =====
         // Сверху: визуальный план (фото столбиком + схема зубов) — он никуда не исчезает.
-        // Снизу: этапы лечения в прокручиваемом блоке с прилипающей итоговой суммой.
+        // Снизу: этапы лечения в прокручиваемом блоке с прилипающей итоговой суммой (чуть меньше).
         function renderTreatmentPlan() {
             const container = document.getElementById('patient-plan-container');
             if (visits.length === 0) {
