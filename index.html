@@ -111,10 +111,10 @@
         .plan-photo-box img { width: 100%; border-radius: 4px; object-fit: cover; height: 120px;}
         .plan-photo-label { font-family: 'PT Sans Narrow'; font-size: 11px; color: var(--text-light); text-transform: uppercase; margin-top: 5px; display: block; font-weight: bold;}
 
-        .carousel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin-bottom: 12px; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
-        .carousel::-webkit-scrollbar { display: none; }
-        .c-item { flex: 0 0 80%; scroll-snap-align: center; }
-        .c-item img { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: block; }
+        /* ФОТО ПЛАНА: СТОЛБИКОМ СВЕРХУ ВНИЗ, ЛИСТАЮТСЯ ОБЫЧНЫМ СКРОЛЛОМ СТРАНИЦЫ */
+        .carousel { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+        .c-item { width: 100%; }
+        .c-item img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; }
         .c-item .cap { display: block; font-family: 'PT Sans Narrow', sans-serif; font-size: 12px; text-transform: uppercase; color: var(--text-light); margin-top: 5px; text-align: center; font-weight: 700; }
         .swipe-hint { text-align: center; font-size: 13px; color: var(--text-light); font-style: italic; margin-bottom: 5px; }
 
@@ -132,12 +132,15 @@
         .legend-box { width: 10px; height: 10px; border-radius: 2px; }
 
         .plan-list-card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 15px; border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        /* ПРОКРУЧИВАЕМЫЙ СПИСОК ЭТАПОВ С ПРИЛИПАЮЩЕЙ СУММОЙ */
+        .plan-scroll { max-height: 420px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
         .plan-item-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed var(--border); }
-        .plan-item-row:last-child { border-bottom: none; }
+        .plan-item-row:last-of-type { border-bottom: none; }
         .plan-item-name { font-family: 'PT Sans Narrow'; font-size: 16px; font-weight: 700; color: var(--text);}
         .plan-item-price { font-family: 'Mignon'; font-size: 18px; font-weight: 700; color: var(--gold); font-style: italic;}
 
         .plan-total-card { background: var(--yellow); color: var(--text); border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border: 1px solid var(--border); }
+        .plan-scroll .plan-total-card { position: sticky; bottom: 0; left: 0; right: 0; margin-bottom: 0; z-index: 5; box-shadow: 0 -6px 20px rgba(0,0,0,0.08); }
         .plan-total-label { font-family: 'PT Sans Narrow'; font-size: 16px; text-transform: uppercase; color: var(--text);}
         .plan-total-price { font-family: 'Mignon'; font-size: 32px; font-weight: 700; font-style: italic; color: var(--text);}
 
@@ -476,6 +479,7 @@
 
         // === ЧАТ ===
         function openChatPopup() {
+            // открываем — значит всё прочитано: бейдж гаснет
             localStorage.setItem('trent_last_seen', Date.now());
             unreadCount = 0;
             updateLoggedBadge();
@@ -612,7 +616,7 @@
                 return;
             }
 
-            // план
+            // план: визуальные слайды и этапы живут в одной записи и не затирают друг друга
             const planRow = byKind('plan')[0];
             if (planRow) {
                 const planObj = normalizePlan(planRow.payload);
@@ -923,6 +927,9 @@
             });
         }
 
+        // ===== РЕНДЕР ПЛАНА =====
+        // Сверху: визуальный план (фото столбиком + схема зубов) — он никуда не исчезает.
+        // Снизу: этапы лечения в прокручиваемом блоке с прилипающей итоговой суммой.
         function renderTreatmentPlan() {
             const container = document.getElementById('patient-plan-container');
             if (visits.length === 0) {
@@ -932,6 +939,7 @@
 
             const plan = visits[visits.length - 1];
 
+            // карта истории зубов (от врача)
             const toothMap = {};
             toothRows.forEach(r => {
                 const p = r.payload || {};
@@ -943,6 +951,7 @@
                             <div class="plan-patient-name">${escapeHtml(plan.desc || 'Комплексный план лечения')}</div>
                             <div class="plan-desc">${escapeHtml(plan.title)}</div>`;
 
+            // фото плана: столбик сверху вниз, листаются обычным скроллом страницы
             if (plan.slides && plan.slides.length) {
                 html += `<div class="carousel">` + plan.slides.map((s, i) => {
                     const src = (typeof s === 'string') ? s : (s.src || s.url || '');
@@ -950,7 +959,7 @@
                     const cap = (s && s.label) ? s.label : 'Фото ' + (i + 1);
                     return `<div class="c-item"><img src="${src}"><span class="cap">${escapeHtml(cap)}</span></div>`;
                 }).join('') + `</div>
-                <div class="swipe-hint">Результат — ${plan.slides.length} фото. Свайпните, чтобы посмотреть все.</div>`;
+                <div class="swipe-hint">Результат — ${plan.slides.length} фото. Листайте вниз, чтобы посмотреть все.</div>`;
             } else if (plan.before || plan.after) {
                 html += `<div class="plan-photos">`;
                 if (plan.before) html += `<div class="plan-photo-box"><img src="${plan.before}"><span class="plan-photo-label">До</span></div>`;
@@ -989,31 +998,36 @@
                         </div>
                     </div>`;
 
-            if (plan.items) {
-                html += `<div class="plan-list-card">
-                            <div class="tooth-chart-title" style="text-align:left; margin-bottom:10px;">Этапы лечения</div>`;
-                plan.items.split('\n').forEach(item => {
-                    if (item.trim() !== '') {
-                        let name = item, price = '';
-                        if (item.includes('-')) {
-                            const parts = item.split('-');
-                            name = parts[0].trim();
-                            price = parts.slice(1).join('-').trim();
-                        }
-                        html += `<div class="plan-item-row">
-                                    <span class="plan-item-name">${escapeHtml(name)}</span>
-                                    <span class="plan-item-price">${escapeHtml(price)}</span>
-                                 </div>`;
-                    }
-                });
-                html += `</div>`;
-            }
+            // Этапы лечения: прокручиваемый блок, итоговая сумма прилипает к его низу
+            const hasItems = plan.items && plan.items.trim() !== '';
+            const hasTotal = plan.total && String(plan.total).trim() !== '';
 
-            if (plan.total) {
-                html += `<div class="plan-total-card">
-                            <span class="plan-total-label">Итого:</span>
-                            <span class="plan-total-price">${escapeHtml(plan.total)} ₽</span>
-                         </div>`;
+            if (hasItems || hasTotal) {
+                html += `<div class="plan-list-card plan-scroll">
+                            ${hasItems ? `<div class="tooth-chart-title" style="text-align:left; margin-bottom:10px;">Этапы лечения</div>` : ''}`;
+                if (hasItems) {
+                    plan.items.split('\n').forEach(item => {
+                        if (item.trim() !== '') {
+                            let name = item, price = '';
+                            if (item.includes('-')) {
+                                const parts = item.split('-');
+                                name = parts[0].trim();
+                                price = parts.slice(1).join('-').trim();
+                            }
+                            html += `<div class="plan-item-row">
+                                        <span class="plan-item-name">${escapeHtml(name)}</span>
+                                        <span class="plan-item-price">${escapeHtml(price)}</span>
+                                     </div>`;
+                        }
+                    });
+                }
+                if (hasTotal) {
+                    html += `<div class="plan-total-card">
+                                <span class="plan-total-label">Итого:</span>
+                                <span class="plan-total-price">${escapeHtml(plan.total)} ₽</span>
+                             </div>`;
+                }
+                html += `</div>`;
             }
 
             container.innerHTML = html;
@@ -1025,6 +1039,7 @@
             document.getElementById('modal-img-before').src = plan.before || 'https://via.placeholder.com/150?text=Нет+фото';
             document.getElementById('modal-img-after').src = plan.after || 'https://via.placeholder.com/150?text=Нет+фото';
 
+            // мини-история по этому зубу
             const label = { healed: 'Вылечен', plan: 'В плане', sick: 'Требует лечения' };
             const entries = toothRows
                 .filter(r => String((r.payload || {}).num) === String(num))
