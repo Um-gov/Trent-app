@@ -97,6 +97,11 @@
         .history-item:last-child { border-bottom: none; }
         .history-btn { background: none; border: 1px solid var(--text); color: var(--text); border-radius: 4px; padding: 5px 10px; font-size: 14px; font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; font-weight: 700;}
 
+        .history-photos { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+        .history-photos .hp { flex: 1; min-width: 140px; }
+        .history-photos img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+        .history-cap { display: block; font-family: 'PT Sans Narrow', sans-serif; font-size: 12px; text-transform: uppercase; color: var(--text-light); text-align: center; margin-top: 4px; font-weight: 700; }
+
         .advice-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
         .advice-item:last-child { border-bottom: none; }
         .advice-item h4 { font-family: 'PT Sans Narrow', sans-serif; text-transform: uppercase; margin: 0 0 5px 0; font-size: 18px; font-weight: 700;}
@@ -151,7 +156,6 @@
         .modal-photo-label { font-family: 'PT Sans Narrow'; font-size: 12px; text-transform: uppercase; font-weight: 700; margin-top: 5px; color: var(--text-light);}
 
         .sec-title { font-family: 'PT Sans Narrow', sans-serif; font-size: 20px; font-weight: 700; text-transform: uppercase; margin-bottom: 12px; }
-        .doc-signed { display: inline-block; padding: 4px 10px; background: #E8F5E9; color: #2E7D32; font-family: 'PT Sans Narrow', sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; border-radius: 4px; }
         .stars { display: flex; gap: 10px; justify-content: center; margin: 8px 0 6px 0; }
         .stars span { font-size: 36px; color: #D9D2BE; cursor: pointer; transition: color 0.2s; }
         .stars span.on { color: var(--gold); }
@@ -262,22 +266,16 @@
         </div>
     </div>
 
-    <!-- 1. ГЛАВНАЯ -->
+    <!-- 1. ГЛАВНАЯ: приветствие + запись в одном экране -->
     <div id="screen-home" class="screen active">
         <div class="welcome-container">
             <div class="logo-header" onclick="secretClick()"><img src="logo4.png" alt="Logo" class="logo-img"></div>
             <div class="logo-desc" id="logo-desc">Dental Boutique</div>
             <div class="promo-banner"><span class="highlight">Дарим 10% скидки</span><br>на профессиональную гигиену</div>
             <div class="welcome-manifest">Рутина заботы о себе — это вдохновение. Вернуться в стоматологию? С радостью!</div>
-            <button class="btn btn-yellow" onclick="showScreen('booking', document.querySelectorAll('.nav-btn')[1])">Записаться на прием</button>
         </div>
-    </div>
 
-    <!-- 2. ЗАПИСЬ -->
-    <div id="screen-booking" class="screen">
-        <div style="text-align: center;"><h1>Запись</h1></div>
-        <div style="text-align: center;"><div class="subtitle">Выберите время</div></div>
-        <div class="card">
+        <div class="card" id="booking-card">
             <div class="form-group"><label>Имя</label><input type="text" id="name" placeholder="Ваше имя"></div>
             <div class="form-group"><label>Телефон</label><input type="tel" id="phone" placeholder="+7 (___) ___-__-__"></div>
             <div class="anxiety-container">
@@ -286,6 +284,15 @@
                 <div class="anxiety-labels"><span>Спокойно</span><span>Очень боюсь</span></div>
             </div>
             <button class="btn" onclick="saveData()">Записаться (Со скидкой 10%)</button>
+        </div>
+    </div>
+
+    <!-- 2. ИСТОРИЯ ЛЕЧЕНИЯ: фото до/после по датам -->
+    <div id="screen-history" class="screen">
+        <div style="text-align: center;"><h1>История лечения</h1></div>
+        <div style="text-align: center;"><div class="subtitle">Фото до и после</div></div>
+        <div id="history-list">
+            <p style="text-align:center; color: var(--text-light); font-style: italic;">Войдите по коду, чтобы увидеть историю</p>
         </div>
     </div>
 
@@ -305,7 +312,7 @@
         </div>
     </div>
 
-    <!-- 5. КАБИНЕТ (без бонусного счёта — он в разделе «Бонусы») -->
+    <!-- 5. КАБИНЕТ -->
     <div id="screen-account" class="screen">
         <div style="text-align: center;"><h1>Кабинет</h1></div>
         <div style="text-align: center;"><div class="subtitle">Ваша история</div></div>
@@ -335,11 +342,6 @@
         </div>
 
         <div class="card" id="survey-card" style="display:none;"></div>
-
-        <div class="card" id="docs-card" style="display:none;">
-            <div class="sec-title">Документы</div>
-            <div id="docs-list"></div>
-        </div>
 
         <div class="card">
             <div style="font-family: 'PT Sans Narrow', sans-serif; font-size: 20px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px;">Вход по коду от врача</div>
@@ -377,7 +379,7 @@
 
     <div class="nav">
         <button class="nav-btn active" onclick="showScreen('home', this)"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg> Главная</button>
-        <button class="nav-btn" onclick="showScreen('booking', this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> Запись</button>
+        <button class="nav-btn" onclick="showScreen('history', this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> История</button>
         <button class="nav-btn" onclick="showScreen('plan', this)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> План</button>
         <button class="nav-btn" onclick="showScreen('account', this)"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> Кабинет</button>
         <button class="nav-btn" onclick="showScreen('bonus', this)"><svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg> Бонусы</button>
@@ -403,8 +405,6 @@
         let careLatest = null;
         let appointment = null;
         let walletRows = [];
-        let docRows = [];
-        let signRows = [];
         let toothRows = [];
         let surveyRows = [];
         let unreadCount = 0;
@@ -525,6 +525,7 @@
             window.scrollTo(0, 0);
             if (screenId === 'account') { updateLoggedBadge(); animateHealth(); syncAll(); }
             if (screenId === 'plan') { renderTreatmentPlan(); }
+            if (screenId === 'history') { renderHistory(); }
             if (screenId === 'bonus') { renderWallet(); }
         }
 
@@ -611,7 +612,7 @@
                 localStorage.removeItem('trent_health');
                 localStorage.removeItem('trent_last_seen');
                 visits = []; currentHealth = 0; careLatest = null; appointment = null;
-                walletRows = []; docRows = []; signRows = []; toothRows = []; surveyRows = [];
+                walletRows = []; toothRows = []; surveyRows = [];
                 unreadCount = 0;
                 updateLoggedBadge();
                 renderTreatmentPlan(); renderHistory();
@@ -639,8 +640,6 @@
             appointment = apptRow ? (apptRow.payload || {}) : null;
 
             walletRows = byKind('wallet');
-            docRows = byKind('docs');
-            signRows = byKind('docsign');
             surveyRows = byKind('survey');
 
             const chatRows = byKind('chat');
@@ -655,7 +654,6 @@
             renderCare();
             renderAppointment();
             renderWallet();
-            renderDocs();
             renderSurvey();
             updateLoggedBadge();
             if (document.getElementById('screen-account').classList.contains('active')) animateHealth();
@@ -706,7 +704,7 @@
             }
         }
 
-        /* ===== БОНУСЫ: только цифра в разделе «Бонусы», без карточки в кабинете ===== */
+        /* ===== БОНУСЫ: только цифра в разделе «Бонусы» ===== */
         function fmt(n) { return String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
         function renderWallet() {
             const bonus = document.getElementById('bonus-balance');
@@ -714,37 +712,6 @@
             let bal = 0;
             if (logged) walletRows.forEach(r => { bal += Number((r.payload || {}).delta) || 0; });
             bonus.textContent = fmt(bal) + ' ₽';
-        }
-
-        function escapeJs(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
-        function renderDocs() {
-            const card = document.getElementById('docs-card');
-            if (!localStorage.getItem('trent_phone') || !docRows.length) { card.style.display = 'none'; return; }
-            card.style.display = 'block';
-            document.getElementById('docs-list').innerHTML = docRows.slice(0, 5).map(d => {
-                const p = d.payload || {};
-                const sign = signRows.find(s => (s.payload || {}).doc_id === d.id);
-                let body = '';
-                if (p.text) body += `<p style="font-size: 14px; color: var(--text-light); margin: 5px 0 10px; white-space: pre-wrap;">${escapeHtml(p.text)}</p>`;
-                if (p.link) body += `<a href="${escapeHtml(p.link)}" target="_blank" style="font-size: 14px; color: var(--text);">Открыть документ</a>`;
-                const action = sign
-                    ? `<span class="doc-signed">✓ Подписано ${new Date(sign.created_at).toLocaleDateString('ru-RU')}</span>`
-                    : `<button class="btn btn-yellow" onclick="signDoc(${d.id}, '${escapeJs(p.title || 'Документ')}')">Ознакомлен(а), подписываю</button>`;
-                return `<div class="advice-item"><h4>${escapeHtml(p.title || 'Документ')}</h4>${body}${action}</div>`;
-            }).join('');
-        }
-        async function signDoc(id, title) {
-            const phone = localStorage.getItem('trent_phone');
-            if (!phone) { alert('Сначала войдите по коду'); return; }
-            try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/trent_data`, {
-                    method: 'POST',
-                    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-                    body: JSON.stringify({ kind: 'docsign', phone: phone, payload: { doc_id: id, title: title, ts: Date.now() } })
-                });
-                if (res.ok) { alert('Документ подписан. Копия с датой уже у врача.'); syncAll(); }
-                else alert('Не удалось подписать: ' + res.status);
-            } catch (e) { alert('Ошибка связи с базой'); }
         }
 
         function renderSurvey() {
@@ -886,23 +853,40 @@
             }
         }
 
+        /* ===== ИСТОРИЯ ЛЕЧЕНИЯ: карточки по датам с фото до/после ===== */
         function renderHistory() {
             const list = document.getElementById('history-list');
+            if (!localStorage.getItem('trent_phone')) {
+                list.innerHTML = '<p style="text-align:center; color: var(--text-light); font-style: italic;">Войдите по коду, чтобы увидеть историю лечения</p>';
+                return;
+            }
             if (visits.length === 0) {
-                list.innerHTML = '<p style="text-align:center; color: var(--text-light); font-style: italic;">История пуста</p>';
+                list.innerHTML = '<p style="text-align:center; color: var(--text-light); font-style: italic;">История пуста. После приёмов врач загрузит фото до и после.</p>';
                 return;
             }
             const sortedVisits = [...visits].sort((a, b) => new Date(b.date) - new Date(a.date));
             list.innerHTML = '';
             sortedVisits.forEach(v => {
-                const dateStr = new Date(v.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+                const dateStr = new Date(v.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+                let photos = '';
+                if (v.slides && v.slides.length) {
+                    photos = v.slides.map((s, i) => {
+                        const src = (typeof s === 'string') ? s : (s.src || s.url || '');
+                        if (!src) return '';
+                        const cap = (s && s.label) ? s.label : 'Фото ' + (i + 1);
+                        return `<div class="hp"><img src="${src}" onclick="window.open('${src}','_blank')"><span class="history-cap">${escapeHtml(cap)}</span></div>`;
+                    }).join('');
+                } else if (v.before || v.after) {
+                    if (v.before) photos += `<div class="hp"><img src="${v.before}" onclick="window.open('${v.before}','_blank')"><span class="history-cap">До</span></div>`;
+                    if (v.after) photos += `<div class="hp"><img src="${v.after}" onclick="window.open('${v.after}','_blank')"><span class="history-cap">После</span></div>`;
+                }
                 list.innerHTML += `
-                    <div class="history-item">
-                        <div>
-                            <b>${dateStr}</b><br>
-                            <span style="color: var(--text-light); font-size: 14px;">${escapeHtml(v.title)}</span>
+                    <div class="card">
+                        <div class="history-item" style="border:none; padding-top:0;">
+                            <div><b>${dateStr}</b><br>
+                            <span style="color: var(--text-light); font-size: 14px;">${escapeHtml(v.title)}</span></div>
                         </div>
-                        <button class="history-btn" onclick="showScreen('plan', document.querySelectorAll('.nav-btn')[2])">Смотреть</button>
+                        ${photos ? `<div class="history-photos">${photos}</div>` : '<p style="font-size:14px; color:var(--text-light); font-style:italic;">Фото к этому приёму пока не добавлены.</p>'}
                     </div>`;
             });
         }
