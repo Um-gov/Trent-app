@@ -67,8 +67,6 @@
         .logo-img { max-width: 180px; height: auto; display: block; }
         .logo-desc { font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 5px; text-transform: uppercase; color: var(--text); margin-top: -5px; margin-bottom: 20px; display: block; }
 
-        .highlight { background-color: #fff; padding: 0 5px; display: inline; line-height: 1.2; }
-        .promo-banner { background: var(--yellow); color: var(--text); padding: 15px; border-radius: 8px; margin-bottom: 20px; font-family: 'PT Sans Narrow', sans-serif; font-weight: 700; font-size: 16px; text-align: center; letter-spacing: 0.5px; border: 1px solid var(--text);}
         .welcome-manifest { font-family: 'Mignon', serif; font-style: italic; font-size: 22px; line-height: 1.3; margin-bottom: 25px; color: var(--text); background: rgba(255,255,255,0.9); padding: 15px; border-radius: 12px;}
 
         .anxiety-container { background: #F9F9F9; padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 10px;}
@@ -271,15 +269,14 @@
         <div class="welcome-container">
             <div class="logo-header" onclick="secretClick()"><img src="logo4.png" alt="Logo" class="logo-img"></div>
             <div class="logo-desc" id="logo-desc">Dental Boutique</div>
-            <div class="promo-banner"><span class="highlight">Дарим 10% скидки</span><br>на профессиональную гигиену</div>
             <div class="welcome-manifest">Рутина заботы о себе — это вдохновение. Вернуться в стоматологию? С радостью!</div>
         </div>
 
-        <button class="btn btn-yellow" id="booking-open" onclick="toggleBooking()">Записаться (Со скидкой 10%)</button>
+        <button class="btn btn-yellow" id="booking-open" onclick="toggleBooking()">Записаться</button>
 
         <div class="card" id="booking-card" style="display:none;">
             <div class="form-group"><label>Имя</label><input type="text" id="name" placeholder="Ваше имя"></div>
-            <div class="form-group"><label>Телефon</label><input type="tel" id="phone" placeholder="+7 (___) ___-__-__"></div>
+            <div class="form-group"><label>Телефон</label><input type="tel" id="phone" placeholder="+7 (___) ___-__-__"></div>
             <div class="anxiety-container">
                 <div class="anxiety-header"><span>Ваш настрой</span><span id="anxiety-status" class="anxiety-status">Полный покой</span></div>
                 <input type="range" id="anxiety" min="1" max="5" value="1" step="1" oninput="updateAnxiety()">
@@ -355,12 +352,6 @@
         </div>
 
         <div class="card">
-            <div style="font-family: 'PT Sans Narrow', sans-serif; font-size: 20px; font-weight: 700; text-transform: uppercase; margin-bottom: 10px;">История лечения</div>
-            <p style="font-size: 14px; color: var(--text-light); margin-bottom: 10px;">Фото до и после каждого приёма — в отдельном разделе.</p>
-            <button class="btn btn-yellow" onclick="showScreen('history', document.querySelectorAll('.nav-btn')[1])">Открыть историю лечения</button>
-        </div>
-
-        <div class="card">
             <div style="font-family: 'Mignon', serif; font-size: 24px; font-style: italic; margin-bottom: 10px;">Гайд по уходу</div>
             <div class="advice-item"><h4>Правило 2 минут</h4><p>Чистите зубы мягкой щеткой ровно 2 минуты.</p></div>
         </div>
@@ -399,6 +390,9 @@
         const SUPABASE_URL = 'https://whqjimlyaryldnjixzct.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_gG7bG7hVGJ4khMi-6bbxBQ_KBwEqHnU';
 
+        /* Веса вылеченных работ — те же, что у врача */
+        const W = { small: 3, medium: 7, big: 15 };
+
         let currentHealth = parseInt(localStorage.getItem('trent_health')) || 0;
         let visits = JSON.parse(localStorage.getItem('trent_visits')) || [];
 
@@ -412,10 +406,10 @@
         let unreadCount = 0;
         let surveyRating = 0;
 
-        /* ===== ПОДСЧЁТ ЗДОРОВЬЯ =====
-           Зуб, которого врач не касался, — здоровый.
-           Зуб «в плане» или «требует лечения» — нездоровый.
-           Гигиена +5%. */
+        /* ===== ПОДСЧЁТ ЗДОРОВЬЯ (как у врача) =====
+           База: доля здоровых зубов из 32 (нет записи — здоровый).
+           Бонус за вылеченные работы: мелкая +3%, средняя +7%, крупная +15%.
+           Гигиена +5%. Потолок 100%. */
         function calcHealth() {
             const latest = {};
             let hygieneDone = false;
@@ -423,16 +417,19 @@
                 const p = r.payload || {};
                 if (p.state === 'hygiene') { hygieneDone = true; return; }
                 const n = String(p.num || '');
-                if (n && !latest[n]) latest[n] = p.state || 'plan';
+                if (n && !latest[n]) latest[n] = p;
             });
             let bad = 0;
-            Object.values(latest).forEach(st => {
+            let bonus = 0;
+            Object.values(latest).forEach(p => {
+                const st = p.state || 'plan';
                 if (st === 'sick' || st === 'plan') bad++;
+                if (st === 'healed') bonus += (W[p.weight] || 3);
             });
             const good = 32 - bad;
-            let percent = Math.round(good / 32 * 100);
-            if (hygieneDone) percent = Math.min(100, percent + 5);
-            return { percent: Math.min(100, percent), good: good, bad: bad, hygiene: hygieneDone };
+            let percent = Math.round(good / 32 * 100) + bonus;
+            if (hygieneDone) percent += 5;
+            return { percent: Math.min(100, Math.max(0, percent)), good: good, bad: bad, bonus: bonus, hygiene: hygieneDone };
         }
 
         function animateHealth() {
@@ -450,7 +447,9 @@
                     else { document.getElementById('health-desc').innerText = "Есть зубы, требующие внимания."; st.innerText = "Уход"; st.style.background = "#FFEBEE"; st.style.color = "#C62828"; }
                     if (toothRows.length) {
                         const h = calcHealth();
-                        document.getElementById('health-desc').innerText += " Здоровых зубов: " + h.good + " из 32" + (h.hygiene ? " · гигиена проведена (+5%)" : "") + ".";
+                        document.getElementById('health-desc').innerText += " Здоровых зубов: " + h.good + " из 32"
+                            + (h.bonus ? " · бонус за работы: +" + h.bonus + "%" : "")
+                            + (h.hygiene ? " · гигиена проведена (+5%)" : "") + ".";
                     }
                 } else { startHealth++; valueText.innerText = startHealth + "%"; }
             }, 20);
@@ -568,8 +567,9 @@
                     body: JSON.stringify({ kind: 'booking', phone: phone, payload: { name: name, mood: mood, ts: Date.now() } })
                 });
                 if (res.ok) {
-                    alert('Спасибо, ' + name + '! Мы вам перезвоним. Скидка 10% закреплена за вами.');
+                    alert('Спасибо, ' + name + '! Мы вам перезвоним.');
                     document.getElementById('name').value = ''; document.getElementById('phone').value = '';
+                    toggleBooking();
                 } else alert('Не удалось отправить: ' + res.status);
             } catch (e) { alert('Ошибка связи с базой'); }
         }
@@ -735,7 +735,7 @@
             if (already) {
                 if (card.dataset.state !== 'done') {
                     card.dataset.state = 'done';
-                    card.innerHTML = '<div class="sec-title">Отзыв о приёme</div><p style="font-style: italic; color: var(--text-light);">Спасибо! Ваш отзыв уже у врача.</p>';
+                    card.innerHTML = '<div class="sec-title">Отзыв о приёме</div><p style="font-style: italic; color: var(--text-light);">Спасибо! Ваш отзыв уже у врача.</p>';
                 }
                 card.style.display = 'block';
                 return;
@@ -915,9 +915,12 @@
             if (!r) { historyOpenIdx = null; renderHistory(); return; }
             const p = r.payload || {};
             const when = r.created_at ? new Date(r.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-            const photos = (p.photos || []).map(src =>
-                `<div class="hp"><img src="${src}" onclick="window.open('${src}','_blank')"></div>`
-            ).join('');
+            const photos = (p.photos || []).map(ph => {
+                const src = (typeof ph === 'string') ? ph : (ph.src || ph.url || '');
+                if (!src) return '';
+                const cap = (typeof ph === 'object' && ph.label) ? ph.label : '';
+                return `<div class="hp"><img src="${src}" onclick="window.open('${src}','_blank')">${cap ? `<span class="history-cap">${escapeHtml(cap)}</span>` : ''}</div>`;
+            }).join('');
             list.style.display = 'none';
             detail.style.display = 'block';
             detail.innerHTML = `
@@ -997,7 +1000,7 @@
                             <div class="legend-item"><div class="legend-box" style="background:#81C784;"></div> Здоровый</div>
                             <div class="legend-item"><div class="legend-box" style="background:#E57373;"></div> Требует лечения</div>
                         </div>
-                        <div style="margin-top:10px; font-size:14px; color:var(--text-light); font-style:italic;">Здоровых зубов: ${hp.good} из 32${hp.bad ? ' · требуют внимания: ' + hp.bad : ''}${hp.hygiene ? ' · гигиена проведена (+5%)' : ''}. Здоровье растёт по мере лечения.</div>
+                        <div style="margin-top:10px; font-size:14px; color:var(--text-light); font-style:italic;">Здоровых зубов: ${hp.good} из 32${hp.bad ? ' · требуют внимания: ' + hp.bad : ''}${hp.bonus ? ' · бонус за работы: +' + hp.bonus + '%' : ''}${hp.hygiene ? ' · гигиена проведена (+5%)' : ''}. Здоровье растёт по мере лечения.</div>
                     </div>`;
 
             const hasItems = plan.items && plan.items.trim() !== '';
