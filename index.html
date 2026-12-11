@@ -266,7 +266,7 @@
         </div>
     </div>
 
-    <!-- 1. ГЛАВНАЯ: приветствие + запись в одном экране -->
+    <!-- 1. ГЛАВНАЯ: приветствие + запись по кнопке -->
     <div id="screen-home" class="screen active">
         <div class="welcome-container">
             <div class="logo-header" onclick="secretClick()"><img src="logo4.png" alt="Logo" class="logo-img"></div>
@@ -275,25 +275,26 @@
             <div class="welcome-manifest">Рутина заботы о себе — это вдохновение. Вернуться в стоматологию? С радостью!</div>
         </div>
 
-        <div class="card" id="booking-card">
+        <button class="btn btn-yellow" id="booking-open" onclick="toggleBooking()">Записаться (Со скидкой 10%)</button>
+
+        <div class="card" id="booking-card" style="display:none;">
             <div class="form-group"><label>Имя</label><input type="text" id="name" placeholder="Ваше имя"></div>
-            <div class="form-group"><label>Телефон</label><input type="tel" id="phone" placeholder="+7 (___) ___-__-__"></div>
+            <div class="form-group"><label>Телефon</label><input type="tel" id="phone" placeholder="+7 (___) ___-__-__"></div>
             <div class="anxiety-container">
                 <div class="anxiety-header"><span>Ваш настрой</span><span id="anxiety-status" class="anxiety-status">Полный покой</span></div>
                 <input type="range" id="anxiety" min="1" max="5" value="1" step="1" oninput="updateAnxiety()">
                 <div class="anxiety-labels"><span>Спокойно</span><span>Очень боюсь</span></div>
             </div>
-            <button class="btn" onclick="saveData()">Записаться (Со скидкой 10%)</button>
+            <button class="btn" onclick="saveData()">Отправить запись</button>
         </div>
     </div>
 
-    <!-- 2. ИСТОРИЯ ЛЕЧЕНИЯ: фото до/после по датам -->
+    <!-- 2. ИСТОРИЯ ЛЕЧЕНИЯ: только фото, отправленные врачом отдельно -->
     <div id="screen-history" class="screen">
         <div style="text-align: center;"><h1>История лечения</h1></div>
         <div style="text-align: center;"><div class="subtitle">Фото до и после</div></div>
-        <div id="history-list">
-            <p style="text-align:center; color: var(--text-light); font-style: italic;">Войдите по коду, чтобы увидеть историю</p>
-        </div>
+        <div id="history-detail" style="display:none;"></div>
+        <div id="history-list"></div>
     </div>
 
     <!-- 3. МЕНЮ -->
@@ -354,10 +355,9 @@
         </div>
 
         <div class="card">
-            <div style="font-family: 'PT Sans Narrow', sans-serif; font-size: 20px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px;">История приемов</div>
-            <div id="history-list">
-                <p style="text-align:center; color: var(--text-light); font-style: italic;">Войдите, чтобы увидеть историю</p>
-            </div>
+            <div style="font-family: 'PT Sans Narrow', sans-serif; font-size: 20px; font-weight: 700; text-transform: uppercase; margin-bottom: 10px;">История лечения</div>
+            <p style="font-size: 14px; color: var(--text-light); margin-bottom: 10px;">Фото до и после каждого приёма — в отдельном разделе.</p>
+            <button class="btn btn-yellow" onclick="showScreen('history', document.querySelectorAll('.nav-btn')[1])">Открыть историю лечения</button>
         </div>
 
         <div class="card">
@@ -407,14 +407,15 @@
         let walletRows = [];
         let toothRows = [];
         let surveyRows = [];
+        let afterRows = [];
+        let historyOpenIdx = null;
         let unreadCount = 0;
         let surveyRating = 0;
 
         /* ===== ПОДСЧЁТ ЗДОРОВЬЯ =====
            Зуб, которого врач не касался, — здоровый.
            Зуб «в плане» или «требует лечения» — нездоровый.
-           Здоровье = доля здоровых зубов из 32.
-           Проведённая гигиена добавляет +5% (было 95% — после гигиены 100%). */
+           Гигиена +5%. */
         function calcHealth() {
             const latest = {};
             let hygieneDone = false;
@@ -525,8 +526,18 @@
             window.scrollTo(0, 0);
             if (screenId === 'account') { updateLoggedBadge(); animateHealth(); syncAll(); }
             if (screenId === 'plan') { renderTreatmentPlan(); }
-            if (screenId === 'history') { renderHistory(); }
+            if (screenId === 'history') { historyOpenIdx = null; renderHistory(); }
             if (screenId === 'bonus') { renderWallet(); }
+        }
+
+        /* ===== ЗАПИСЬ РАЗВОРАЧИВАЕТСЯ НА ГЛАВНОЙ ===== */
+        function toggleBooking() {
+            const card = document.getElementById('booking-card');
+            const btn = document.getElementById('booking-open');
+            const opening = card.style.display === 'none';
+            card.style.display = opening ? 'block' : 'none';
+            btn.style.display = opening ? 'none' : 'block';
+            if (opening) card.scrollIntoView({ behavior: 'smooth' });
         }
 
         function renderMenu() {
@@ -612,7 +623,7 @@
                 localStorage.removeItem('trent_health');
                 localStorage.removeItem('trent_last_seen');
                 visits = []; currentHealth = 0; careLatest = null; appointment = null;
-                walletRows = []; toothRows = []; surveyRows = [];
+                walletRows = []; toothRows = []; surveyRows = []; afterRows = [];
                 unreadCount = 0;
                 updateLoggedBadge();
                 renderTreatmentPlan(); renderHistory();
@@ -641,6 +652,7 @@
 
             walletRows = byKind('wallet');
             surveyRows = byKind('survey');
+            afterRows = byKind('after');
 
             const chatRows = byKind('chat');
             const lastSeen = parseInt(localStorage.getItem('trent_last_seen')) || 0;
@@ -723,7 +735,7 @@
             if (already) {
                 if (card.dataset.state !== 'done') {
                     card.dataset.state = 'done';
-                    card.innerHTML = '<div class="sec-title">Отзыв о приёме</div><p style="font-style: italic; color: var(--text-light);">Спасибо! Ваш отзыв уже у врача.</p>';
+                    card.innerHTML = '<div class="sec-title">Отзыв о приёme</div><p style="font-style: italic; color: var(--text-light);">Спасибо! Ваш отзыв уже у врача.</p>';
                 }
                 card.style.display = 'block';
                 return;
@@ -853,42 +865,71 @@
             }
         }
 
-        /* ===== ИСТОРИЯ ЛЕЧЕНИЯ: карточки по датам с фото до/после ===== */
+        /* ===== ИСТОРИЯ ЛЕЧЕНИЯ: только фото, отправленные врачом отдельно ===== */
         function renderHistory() {
             const list = document.getElementById('history-list');
+            const detail = document.getElementById('history-detail');
             if (!localStorage.getItem('trent_phone')) {
                 list.innerHTML = '<p style="text-align:center; color: var(--text-light); font-style: italic;">Войдите по коду, чтобы увидеть историю лечения</p>';
+                detail.style.display = 'none';
                 return;
             }
-            if (visits.length === 0) {
-                list.innerHTML = '<p style="text-align:center; color: var(--text-light); font-style: italic;">История пуста. После приёмов врач загрузит фото до и после.</p>';
+            if (historyOpenIdx !== null) { renderHistoryDetail(); return; }
+            detail.style.display = 'none';
+            list.style.display = 'block';
+
+            const sorted = [...afterRows].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            if (sorted.length === 0) {
+                list.innerHTML = '<p style="text-align:center; color: var(--text-light); font-style: italic;">Пока пусто. После приёмов врач загрузит фото до и после.</p>';
                 return;
             }
-            const sortedVisits = [...visits].sort((a, b) => new Date(b.date) - new Date(a.date));
-            list.innerHTML = '';
-            sortedVisits.forEach(v => {
-                const dateStr = new Date(v.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-                let photos = '';
-                if (v.slides && v.slides.length) {
-                    photos = v.slides.map((s, i) => {
-                        const src = (typeof s === 'string') ? s : (s.src || s.url || '');
-                        if (!src) return '';
-                        const cap = (s && s.label) ? s.label : 'Фото ' + (i + 1);
-                        return `<div class="hp"><img src="${src}" onclick="window.open('${src}','_blank')"><span class="history-cap">${escapeHtml(cap)}</span></div>`;
-                    }).join('');
-                } else if (v.before || v.after) {
-                    if (v.before) photos += `<div class="hp"><img src="${v.before}" onclick="window.open('${v.before}','_blank')"><span class="history-cap">До</span></div>`;
-                    if (v.after) photos += `<div class="hp"><img src="${v.after}" onclick="window.open('${v.after}','_blank')"><span class="history-cap">После</span></div>`;
-                }
-                list.innerHTML += `
+            list.innerHTML = sorted.map((r, i) => {
+                const p = r.payload || {};
+                const when = r.created_at ? new Date(r.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+                const n = (p.photos || []).length;
+                return `
                     <div class="card">
                         <div class="history-item" style="border:none; padding-top:0;">
-                            <div><b>${dateStr}</b><br>
-                            <span style="color: var(--text-light); font-size: 14px;">${escapeHtml(v.title)}</span></div>
+                            <div><b>${when}</b><br>
+                            <span style="color: var(--text-light); font-size: 14px;">${escapeHtml(p.title || 'После приёма')} · фото: ${n}</span></div>
+                            <button class="history-btn" onclick="openHistoryDetail(${i})">Смотреть</button>
                         </div>
-                        ${photos ? `<div class="history-photos">${photos}</div>` : '<p style="font-size:14px; color:var(--text-light); font-style:italic;">Фото к этому приёму пока не добавлены.</p>'}
                     </div>`;
-            });
+            }).join('');
+        }
+
+        function openHistoryDetail(i) {
+            historyOpenIdx = i;
+            renderHistoryDetail();
+        }
+        function closeHistoryDetail() {
+            historyOpenIdx = null;
+            renderHistory();
+        }
+
+        function renderHistoryDetail() {
+            const list = document.getElementById('history-list');
+            const detail = document.getElementById('history-detail');
+            const sorted = [...afterRows].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            const r = sorted[historyOpenIdx];
+            if (!r) { historyOpenIdx = null; renderHistory(); return; }
+            const p = r.payload || {};
+            const when = r.created_at ? new Date(r.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+            const photos = (p.photos || []).map(src =>
+                `<div class="hp"><img src="${src}" onclick="window.open('${src}','_blank')"></div>`
+            ).join('');
+            list.style.display = 'none';
+            detail.style.display = 'block';
+            detail.innerHTML = `
+                <button class="history-btn" style="width:100%; margin-bottom:12px; padding:10px;" onclick="closeHistoryDetail()">← Все приёмы</button>
+                <div class="card">
+                    <div class="history-item" style="border:none; padding-top:0;">
+                        <div><b>${escapeHtml(p.title || 'После приёма')}</b><br>
+                        <span style="color: var(--text-light); font-size: 14px;">${when} · фото: ${(p.photos || []).length}</span></div>
+                    </div>
+                    <div class="history-photos">${photos || '<p style="font-size:14px; color:var(--text-light); font-style:italic;">Фото не найдены.</p>'}</div>
+                </div>`;
+            window.scrollTo(0, 0);
         }
 
         function renderTreatmentPlan() {
